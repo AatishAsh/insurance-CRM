@@ -663,6 +663,15 @@ class SyncService extends ChangeNotifier {
             'note': rem.note,
           }).toList(),
           'documents': c.documents.map((d) => {'documentName': d.documentName, 'fileName': d.fileName}).toList(),
+          'receipts': c.receipts.map((rec) => {
+            'name': rec.name,
+            'receiptDate': rec.receiptDate?.toIso8601String(),
+            'referencePolicyNumber': rec.referencePolicyNumber,
+            'amount': rec.amount,
+            'paymentMode': rec.paymentMode,
+            'attachmentName': rec.attachmentName,
+            'attachmentFileName': rec.attachmentFileName,
+          }).toList(),
         });
       }
     }
@@ -957,6 +966,17 @@ class SyncService extends ChangeNotifier {
             ..documentName = d['documentName'] as String?
             ..fileName = d['fileName'] as String?).toList();
 
+          // Map receipts
+          final List<dynamic> receiptsJson = json['receipts'] ?? [];
+          cust.receipts = receiptsJson.map((rec) => CustomerReceiptItem()
+            ..name = rec['name'] as String?
+            ..receiptDate = rec['receiptDate'] != null ? DateTime.tryParse(rec['receiptDate'] as String) : null
+            ..referencePolicyNumber = rec['referencePolicyNumber'] as String?
+            ..amount = rec['amount'] as String?
+            ..paymentMode = rec['paymentMode'] as String?
+            ..attachmentName = rec['attachmentName'] as String?
+            ..attachmentFileName = rec['attachmentFileName'] as String?).toList();
+
           await _db.isar.customers.put(cust);
         }
       }
@@ -1073,6 +1093,11 @@ class SyncService extends ChangeNotifier {
       for (final doc in cust.documents) {
         if (doc.fileName != null && doc.fileName!.trim().isNotEmpty) {
           requiredFileNames.add(doc.fileName!.trim());
+        }
+      }
+      for (final rec in cust.receipts) {
+        if (rec.attachmentFileName != null && rec.attachmentFileName!.trim().isNotEmpty) {
+          requiredFileNames.add(rec.attachmentFileName!.trim());
         }
       }
     }

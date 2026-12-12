@@ -2,7 +2,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:file_picker/file_picker.dart';
+import '../utils/attachment_picker_helper.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:share_plus/share_plus.dart';
@@ -741,31 +741,27 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> {
       final effectiveLabel = (selectedLabel == 'Other' && otherText.isNotEmpty)
           ? otherText
           : selectedLabel!;
-      // Pick File
-      ref.read(isPickingFileProvider.notifier).state = true;
-      try {
-        final result = await FilePicker.platform.pickFiles(type: FileType.any);
-        if (result != null && result.files.single.path != null) {
-          final File srcFile = File(result.files.single.path!);
-          
-          // Ask user to rename attachment
-          final customFileName = await showRenameFileDialog(context, srcFile.path);
-          if (customFileName == null) {
-            return; // User canceled upload
-          }
-
-          // Save locally using relative path
-          final localFileName = '${DateTime.now().millisecondsSinceEpoch}_$customFileName';
-          await AppStorageService.saveDocumentLocally(srcFile, localFileName);
-
-          setState(() {
-            _documents.add(CustomerDocument()
-              ..documentName = effectiveLabel
-              ..fileName = localFileName);
-          });
+      // Pick File or Camera Photo
+      if (!mounted) return;
+      final picked = await pickAttachmentFile(context, ref);
+      if (picked != null) {
+        if (!mounted) return;
+        // Ask user to rename attachment
+        final customFileName = await showRenameFileDialog(context, picked.file.path);
+        if (customFileName == null) {
+          return; // User canceled upload
         }
-      } finally {
-        ref.read(isPickingFileProvider.notifier).state = false;
+
+        // Save locally using relative path
+        final localFileName = '${DateTime.now().millisecondsSinceEpoch}_$customFileName';
+        await AppStorageService.saveDocumentLocally(picked.file, localFileName);
+
+        if (!mounted) return;
+        setState(() {
+          _documents.add(CustomerDocument()
+            ..documentName = effectiveLabel
+            ..fileName = localFileName);
+        });
       }
     }
   }

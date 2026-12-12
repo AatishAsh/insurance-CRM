@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
+import '../utils/attachment_picker_helper.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -349,6 +350,506 @@ class _CustomerDetailScreenState extends ConsumerState<CustomerDetailScreen> {
     }
 
     return _buildDetailRow(label, valueStr);
+  }
+
+  Widget _buildReceiptsSection(Customer c) {
+    final receipts = c.receipts;
+
+    return Card(
+      elevation: 0.5,
+      margin: const EdgeInsets.only(bottom: 8.0),
+      shape: RoundedRectangleBorder(
+        side: const BorderSide(color: AppColors.cardBorder),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: ExpansionTile(
+          leading: const Icon(Icons.receipt_long_outlined, color: AppColors.skyBlue),
+          title: Text(
+            'Receipts (${receipts.length})',
+            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: AppColors.headingText),
+          ),
+          initiallyExpanded: true,
+          childrenPadding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+          children: [
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Wrap(
+                spacing: 10,
+                runSpacing: 8,
+                children: [
+                  ElevatedButton.icon(
+                    onPressed: () => _showReceiptDialog(c),
+                    icon: const Icon(Icons.add, size: 18),
+                    label: const Text('Add Receipt'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.skyBlue,
+                      foregroundColor: Colors.white,
+                      minimumSize: const Size(48, 44),
+                    ),
+                  ),
+                  if (receipts.isNotEmpty)
+                    OutlinedButton.icon(
+                      onPressed: () => DashboardExportService.exportAllReceiptsPdf(c, context: context),
+                      icon: const Icon(Icons.picture_as_pdf_outlined, size: 18, color: AppColors.limeGreen),
+                      label: const Text('Download All PDF'),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: AppColors.headingText,
+                        side: const BorderSide(color: AppColors.limeGreen),
+                        minimumSize: const Size(48, 44),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+            if (receipts.isEmpty)
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 12),
+                child: Text(
+                  'No receipts added yet. Tap "Add Receipt" to record a payment receipt.',
+                  style: TextStyle(color: AppColors.mutedText, fontSize: 13),
+                ),
+              )
+            else
+              ...List.generate(receipts.length, (index) {
+                final rec = receipts[index];
+                final dt = rec.receiptDate?.toLocal();
+                final dtStr = dt != null ? DateFormat('dd MMM yyyy • hh:mm a').format(dt) : 'No date/time';
+                final isCheque = (rec.paymentMode ?? '').toLowerCase() == 'cheque';
+                final modeColor = isCheque ? AppColors.skyBlue : AppColors.limeGreen;
+                final hasAttachment = rec.attachmentFileName != null && rec.attachmentFileName!.trim().isNotEmpty;
+
+                return Container(
+                  margin: const EdgeInsets.only(bottom: 10),
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: AppColors.cardSurface,
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: AppColors.cardBorder),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  rec.name?.isNotEmpty == true ? rec.name! : c.name,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 15,
+                                    color: AppColors.headingText,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Wrap(
+                                  spacing: 8,
+                                  runSpacing: 6,
+                                  crossAxisAlignment: WrapCrossAlignment.center,
+                                  children: [
+                                    Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        const Icon(Icons.schedule_rounded, size: 14, color: AppColors.mutedText),
+                                        const SizedBox(width: 4),
+                                        Text(dtStr, style: const TextStyle(fontSize: 12, color: AppColors.bodyText)),
+                                      ],
+                                    ),
+                                    if (rec.amount != null && rec.amount!.trim().isNotEmpty)
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                        decoration: BoxDecoration(
+                                          color: AppColors.badgeGreenBg,
+                                          borderRadius: BorderRadius.circular(6),
+                                        ),
+                                        child: Text(
+                                          '₹ ${rec.amount!.trim()}',
+                                          style: const TextStyle(
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.bold,
+                                            color: AppColors.badgeGreenText,
+                                          ),
+                                        ),
+                                      ),
+                                    if (rec.referencePolicyNumber != null && rec.referencePolicyNumber!.isNotEmpty)
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                        decoration: BoxDecoration(
+                                          color: AppColors.badgeBlueBg,
+                                          borderRadius: BorderRadius.circular(6),
+                                        ),
+                                        child: Text(
+                                          'Ref/Policy: ${rec.referencePolicyNumber}',
+                                          style: const TextStyle(
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.w600,
+                                            color: AppColors.badgeBlueText,
+                                          ),
+                                        ),
+                                      ),
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                      decoration: BoxDecoration(
+                                        color: modeColor.withValues(alpha: 0.14),
+                                        borderRadius: BorderRadius.circular(6),
+                                      ),
+                                      child: Text(
+                                        rec.paymentMode ?? 'Cash',
+                                        style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: modeColor),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                          Wrap(
+                            spacing: 2,
+                            children: [
+                              IconButton(
+                                icon: const Icon(Icons.picture_as_pdf_outlined, color: AppColors.limeGreen),
+                                tooltip: 'Download Receipt PDF',
+                                onPressed: () => DashboardExportService.exportSingleReceiptPdf(c, rec, context: context),
+                              ),
+                              IconButton(
+                                icon: const Icon(Icons.edit_outlined, color: AppColors.skyBlue),
+                                tooltip: 'Edit Receipt',
+                                onPressed: () => _showReceiptDialog(c, editIndex: index),
+                              ),
+                              IconButton(
+                                icon: const Icon(Icons.delete_outline, color: AppColors.roseAccent),
+                                tooltip: 'Delete Receipt',
+                                onPressed: () => _deleteReceipt(c, index),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                      if (hasAttachment) ...[
+                        const SizedBox(height: 8),
+                        InkWell(
+                          onTap: () {
+                            final doc = CustomerDocument()
+                              ..documentName = rec.attachmentName ?? 'Receipt Attachment'
+                              ..fileName = rec.attachmentFileName;
+                            _previewDocument(doc);
+                          },
+                          borderRadius: BorderRadius.circular(8),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                            decoration: BoxDecoration(
+                              color: AppColors.skyBlue.withValues(alpha: 0.08),
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(color: AppColors.skyBlue.withValues(alpha: 0.3)),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(Icons.attach_file_rounded, size: 15, color: AppColors.skyBlue),
+                                const SizedBox(width: 6),
+                                Flexible(
+                                  child: Text(
+                                    rec.attachmentName ?? rec.attachmentFileName ?? 'Attachment',
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600,
+                                      color: AppColors.skyBlue,
+                                    ),
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                                const SizedBox(width: 6),
+                                const Icon(Icons.visibility_outlined, size: 15, color: AppColors.skyBlue),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                );
+              }),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _showReceiptDialog(Customer c, {int? editIndex}) async {
+    final existing = editIndex != null ? c.receipts[editIndex] : null;
+    final nameController = TextEditingController(text: existing?.name ?? c.name);
+    final refController = TextEditingController(text: existing?.referencePolicyNumber ?? '');
+    final amountController = TextEditingController(text: existing?.amount ?? '');
+    DateTime selectedDateTime = existing?.receiptDate?.toLocal() ?? DateTime.now();
+    String paymentMode = existing?.paymentMode ?? 'Cash';
+    String? attachmentName = existing?.attachmentName;
+    String? attachmentFileName = existing?.attachmentFileName;
+    bool isSaving = false;
+
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, setDialogState) {
+          final dateStr = DateFormat('dd MMM yyyy').format(selectedDateTime);
+          final timeStr = DateFormat('hh:mm a').format(selectedDateTime);
+
+          return AlertDialog(
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            title: Text(
+              existing == null ? 'Add Receipt' : 'Edit Receipt',
+              style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.headingText),
+            ),
+            content: SizedBox(
+              width: 480,
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    TextField(
+                      controller: nameController,
+                      decoration: const InputDecoration(
+                        labelText: 'Name',
+                        border: OutlineInputBorder(),
+                        isDense: true,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Wrap(
+                      spacing: 10,
+                      runSpacing: 10,
+                      children: [
+                        OutlinedButton.icon(
+                          onPressed: () async {
+                            final picked = await showDatePicker(
+                              context: dialogContext,
+                              initialDate: selectedDateTime,
+                              firstDate: DateTime(2000),
+                              lastDate: DateTime(2100),
+                              initialEntryMode: DatePickerEntryMode.input,
+                            );
+                            if (picked != null) {
+                              setDialogState(() {
+                                selectedDateTime = DateTime(
+                                  picked.year,
+                                  picked.month,
+                                  picked.day,
+                                  selectedDateTime.hour,
+                                  selectedDateTime.minute,
+                                );
+                              });
+                            }
+                          },
+                          icon: const Icon(Icons.calendar_today, size: 16),
+                          label: Text('Date: $dateStr'),
+                          style: OutlinedButton.styleFrom(minimumSize: const Size(48, 48)),
+                        ),
+                        OutlinedButton.icon(
+                          onPressed: () async {
+                            final picked = await showTimePicker(
+                              context: dialogContext,
+                              initialTime: TimeOfDay.fromDateTime(selectedDateTime),
+                              initialEntryMode: TimePickerEntryMode.input,
+                            );
+                            if (picked != null) {
+                              setDialogState(() {
+                                selectedDateTime = DateTime(
+                                  selectedDateTime.year,
+                                  selectedDateTime.month,
+                                  selectedDateTime.day,
+                                  picked.hour,
+                                  picked.minute,
+                                );
+                              });
+                            }
+                          },
+                          icon: const Icon(Icons.access_time, size: 16),
+                          label: Text('Time: $timeStr'),
+                          style: OutlinedButton.styleFrom(minimumSize: const Size(48, 48)),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: refController,
+                      decoration: const InputDecoration(
+                        labelText: 'Reference / Policy Number',
+                        border: OutlineInputBorder(),
+                        isDense: true,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: amountController,
+                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                      decoration: const InputDecoration(
+                        labelText: 'Amount',
+                        prefixIcon: Icon(Icons.currency_rupee_rounded, size: 18),
+                        border: OutlineInputBorder(),
+                        isDense: true,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    DropdownButtonFormField<String>(
+                      initialValue: paymentMode,
+                      decoration: const InputDecoration(
+                        labelText: 'Cash / Cheque',
+                        border: OutlineInputBorder(),
+                        isDense: true,
+                      ),
+                      items: const ['Cash', 'Cheque']
+                          .map((m) => DropdownMenuItem(value: m, child: Text(m)))
+                          .toList(),
+                      onChanged: (val) {
+                        if (val != null) setDialogState(() => paymentMode = val);
+                      },
+                    ),
+                    const SizedBox(height: 12),
+                    Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: AppColors.cardBorder),
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.attach_file_rounded, size: 18, color: AppColors.skyBlue),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              attachmentName ?? 'No attachment selected',
+                              style: TextStyle(
+                                fontSize: 13,
+                                color: attachmentName != null ? AppColors.headingText : AppColors.mutedText,
+                              ),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          if (attachmentName != null)
+                            IconButton(
+                              icon: const Icon(Icons.close, size: 18, color: AppColors.roseAccent),
+                              tooltip: 'Remove Attachment',
+                              onPressed: () {
+                                setDialogState(() {
+                                  attachmentName = null;
+                                  attachmentFileName = null;
+                                });
+                              },
+                            ),
+                          TextButton(
+                            onPressed: () async {
+                              final picked = await pickAttachmentFile(
+                                dialogContext,
+                                ref,
+                                allowedExtensions: ['pdf', 'png', 'jpg', 'jpeg', 'webp'],
+                              );
+                              if (picked != null) {
+                                final docsDir = await AppStorageService.getCustomerDocumentsDirectory();
+                                final safeOrig = picked.originalName.replaceAll(RegExp(r'[^a-zA-Z0-9._-]'), '_');
+                                final destName = 'receipt_${DateTime.now().millisecondsSinceEpoch}_$safeOrig';
+                                await picked.file.copy('${docsDir.path}/$destName');
+                                setDialogState(() {
+                                  attachmentName = picked.originalName;
+                                  attachmentFileName = destName;
+                                });
+                              }
+                            },
+                            child: Text(attachmentName == null ? 'Attach File' : 'Replace'),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(dialogContext),
+                child: const Text('Cancel'),
+              ),
+              ElevatedButton.icon(
+                onPressed: () async {
+                  if (isSaving) return;
+                  final trimmedName = nameController.text.trim();
+                  if (trimmedName.isEmpty) {
+                    ScaffoldMessenger.of(dialogContext).showSnackBar(
+                      const SnackBar(
+                        content: Text('Please enter a Name for the receipt.'),
+                        backgroundColor: AppColors.roseAccent,
+                      ),
+                    );
+                    return;
+                  }
+                  isSaving = true;
+                  final item = CustomerReceiptItem()
+                    ..name = trimmedName
+                    ..receiptDate = selectedDateTime
+                    ..referencePolicyNumber = refController.text.trim()
+                    ..amount = amountController.text.trim()
+                    ..paymentMode = paymentMode
+                    ..attachmentName = attachmentName
+                    ..attachmentFileName = attachmentFileName;
+
+                  final updatedReceipts = List<CustomerReceiptItem>.from(c.receipts);
+                  if (editIndex != null) {
+                    updatedReceipts[editIndex] = item;
+                  } else {
+                    updatedReceipts.insert(0, item);
+                  }
+                  c.receipts = updatedReceipts;
+
+                  final db = ref.read(databaseServiceProvider);
+                  await db.saveCustomer(c);
+                  ref.invalidate(customerListProvider);
+                  if (!mounted) return;
+                  setState(() {});
+                  if (dialogContext.mounted) Navigator.pop(dialogContext);
+                },
+                icon: const Icon(Icons.check, size: 18),
+                label: const Text('Save Receipt'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.skyBlue,
+                  foregroundColor: Colors.white,
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  Future<void> _deleteReceipt(Customer c, int index) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Delete Receipt?'),
+        content: const Text('Are you sure you want to delete this receipt?'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Delete', style: TextStyle(color: AppColors.roseAccent)),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true) {
+      final updated = List<CustomerReceiptItem>.from(c.receipts)..removeAt(index);
+      c.receipts = updated;
+      final db = ref.read(databaseServiceProvider);
+      await db.saveCustomer(c);
+      ref.invalidate(customerListProvider);
+      if (!mounted) return;
+      setState(() {});
+    }
   }
 
   Widget _buildAccordionSection(String title, IconData icon, List<Widget> rows) {
@@ -957,6 +1458,9 @@ class _CustomerDetailScreenState extends ConsumerState<CustomerDetailScreen> {
                   ),
                 ),
               ),
+
+            // Receipts Section
+            _buildReceiptsSection(c),
 
             _buildAccordionSection('Remarks / Notes', Icons.notes_outlined, [
               _buildDetailRow("Notes", c.notes),

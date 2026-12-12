@@ -3,13 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:file_picker/file_picker.dart';
+import '../utils/attachment_picker_helper.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:share_plus/share_plus.dart';
 import '../models/marketing_lead.dart';
 import '../services/database_service.dart';
 import '../providers/marketing_provider.dart';
-import '../providers/auth_provider.dart';
 import '../widgets/rename_file_dialog.dart';
 import '../services/app_storage_service.dart';
 import '../theme/app_colors.dart';
@@ -476,71 +475,66 @@ class _MarketingScreenState extends ConsumerState<MarketingScreen> {
     required String title,
     required String value,
     required IconData icon,
-    required Color color,
+    required Color bg,
+    required Color fg,
     required VoidCallback onTap,
     required bool isSelected,
   }) {
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 4.0),
-      decoration: BoxDecoration(
-        color: isSelected ? color.withOpacity(0.08) : Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: isSelected ? color : Colors.grey[200]!,
-          width: isSelected ? 2 : 1,
-        ),
-        boxShadow: isSelected
-            ? [BoxShadow(color: color.withOpacity(0.15), blurRadius: 8, offset: const Offset(0, 4))]
-            : [BoxShadow(color: Colors.black.withOpacity(0.02), blurRadius: 4, offset: const Offset(0, 2))],
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(16),
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: onTap,
-            child: Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      color: color.withOpacity(0.1),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(icon, color: color, size: 24),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          value,
-                          style: TextStyle(
-                            fontSize: 22,
-                            fontWeight: FontWeight.bold,
-                            color: isSelected ? color : Colors.black87,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          title,
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.grey[600],
-                          ),
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(14),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 150),
+          constraints: const BoxConstraints(minHeight: 56),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          decoration: BoxDecoration(
+            color: isSelected ? fg : bg,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color: isSelected ? fg : fg.withValues(alpha: 0.28),
+              width: isSelected ? 2 : 1,
             ),
+            boxShadow: [
+              isSelected
+                  ? BoxShadow(color: fg.withValues(alpha: 0.28), blurRadius: 10, offset: const Offset(0, 4))
+                  : AppColors.softShadow,
+            ],
+          ),
+          child: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(7),
+                decoration: BoxDecoration(
+                  color: isSelected ? Colors.white.withValues(alpha: 0.22) : AppColors.cardSurface.withValues(alpha: 0.75),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(icon, color: isSelected ? Colors.white : fg, size: 18),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  title,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                    color: isSelected ? Colors.white : AppColors.headingText,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                value,
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  color: isSelected ? Colors.white : fg,
+                ),
+              ),
+            ],
           ),
         ),
       ),
@@ -735,112 +729,79 @@ class _MarketingScreenState extends ConsumerState<MarketingScreen> {
             children: [
               // Stat Cards Dashboard
               Padding(
-                padding: const EdgeInsets.fromLTRB(16.0, 16.0, 16.0, 8.0),
+                padding: const EdgeInsets.fromLTRB(16.0, 14.0, 16.0, 8.0),
                 child: LayoutBuilder(
                   builder: (context, constraints) {
-                    final cardWidth = constraints.maxWidth;
-                    if (cardWidth < 600) {
-                      // Scrollable Row for Mobile
-                      return SizedBox(
-                        height: 90,
-                        child: ListView(
-                          scrollDirection: Axis.horizontal,
-                          physics: const BouncingScrollPhysics(),
-                          children: [
-                            SizedBox(
-                              width: 150,
-                              child: _buildStatCard(
-                                title: 'Total Leads',
-                                value: '$totalLeadsCount',
-                                icon: Icons.campaign_outlined,
-                                color: Colors.blue,
-                                isSelected: _selectedStatusFilter == 'All',
-                                onTap: () => setState(() => _selectedStatusFilter = 'All'),
-                              ),
-                            ),
-                            SizedBox(
-                              width: 150,
-                              child: _buildStatCard(
-                                title: 'Confirmed',
-                                value: '$confirmedCount',
-                                icon: Icons.check_circle_outline,
-                                color: Colors.green,
-                                isSelected: _selectedStatusFilter == 'Confirmed',
-                                onTap: () => setState(() => _selectedStatusFilter = 'Confirmed'),
-                              ),
-                            ),
-                            SizedBox(
-                              width: 150,
-                              child: _buildStatCard(
-                                title: 'Pending/Hold',
-                                value: '$pendingCount',
-                                icon: Icons.hourglass_empty_outlined,
-                                color: Colors.orange,
-                                isSelected: ['Hold', 'Postponed', 'Documents Pending'].contains(_selectedStatusFilter),
-                                onTap: () => setState(() => _selectedStatusFilter = 'Hold'),
-                              ),
-                            ),
-                            SizedBox(
-                              width: 150,
-                              child: _buildStatCard(
-                                title: 'Dropped',
-                                value: '$droppedCount',
-                                icon: Icons.cancel_outlined,
-                                color: Colors.red,
-                                isSelected: _selectedStatusFilter == 'Dropped',
-                                onTap: () => setState(() => _selectedStatusFilter = 'Dropped'),
-                              ),
-                            ),
-                          ],
-                        ),
-                      );
-                    } else {
-                      // Grid/Flex Row for Desktop
+                    final bool isWide = constraints.maxWidth > 700;
+                    final tiles = [
+                      _buildStatCard(
+                        title: 'Total Leads',
+                        value: '$totalLeadsCount',
+                        icon: Icons.campaign_outlined,
+                        bg: AppColors.badgeBlueBg,
+                        fg: AppColors.skyBlue,
+                        isSelected: _selectedStatusFilter == 'All',
+                        onTap: () => setState(() => _selectedStatusFilter = 'All'),
+                      ),
+                      _buildStatCard(
+                        title: 'Confirmed',
+                        value: '$confirmedCount',
+                        icon: Icons.check_circle_outline,
+                        bg: AppColors.badgeGreenBg,
+                        fg: AppColors.badgeGreenText,
+                        isSelected: _selectedStatusFilter == 'Confirmed',
+                        onTap: () => setState(() => _selectedStatusFilter = 'Confirmed'),
+                      ),
+                      _buildStatCard(
+                        title: 'Pending/Hold',
+                        value: '$pendingCount',
+                        icon: Icons.hourglass_empty_outlined,
+                        bg: AppColors.badgeAmberBg,
+                        fg: AppColors.badgeAmberText,
+                        isSelected: ['Hold', 'Postponed', 'Documents Pending'].contains(_selectedStatusFilter),
+                        onTap: () => setState(() => _selectedStatusFilter = 'Hold'),
+                      ),
+                      _buildStatCard(
+                        title: 'Dropped',
+                        value: '$droppedCount',
+                        icon: Icons.cancel_outlined,
+                        bg: AppColors.badgeRoseBg,
+                        fg: AppColors.badgeRoseText,
+                        isSelected: _selectedStatusFilter == 'Dropped',
+                        onTap: () => setState(() => _selectedStatusFilter = 'Dropped'),
+                      ),
+                    ];
+
+                    if (isWide) {
                       return Row(
                         children: [
-                          Expanded(
-                            child: _buildStatCard(
-                              title: 'Total Leads',
-                              value: '$totalLeadsCount',
-                              icon: Icons.campaign_outlined,
-                              color: Colors.blue,
-                              isSelected: _selectedStatusFilter == 'All',
-                              onTap: () => setState(() => _selectedStatusFilter = 'All'),
-                            ),
-                          ),
-                          Expanded(
-                            child: _buildStatCard(
-                              title: 'Confirmed',
-                              value: '$confirmedCount',
-                              icon: Icons.check_circle_outline,
-                              color: Colors.green,
-                              isSelected: _selectedStatusFilter == 'Confirmed',
-                              onTap: () => setState(() => _selectedStatusFilter = 'Confirmed'),
-                            ),
-                          ),
-                          Expanded(
-                            child: _buildStatCard(
-                              title: 'Pending/Hold',
-                              value: '$pendingCount',
-                              icon: Icons.hourglass_empty_outlined,
-                              color: Colors.orange,
-                              isSelected: ['Hold', 'Postponed', 'Documents Pending'].contains(_selectedStatusFilter),
-                              onTap: () => setState(() => _selectedStatusFilter = 'Hold'),
-                            ),
-                          ),
-                          Expanded(
-                            child: _buildStatCard(
-                              title: 'Dropped',
-                              value: '$droppedCount',
-                              icon: Icons.cancel_outlined,
-                              color: Colors.red,
-                              isSelected: _selectedStatusFilter == 'Dropped',
-                              onTap: () => setState(() => _selectedStatusFilter = 'Dropped'),
-                            ),
-                          ),
+                          for (int i = 0; i < tiles.length; i++) ...[
+                            Expanded(child: tiles[i]),
+                            if (i < tiles.length - 1) const SizedBox(width: 10),
+                          ],
                         ],
                       );
                     }
+
+                    return Column(
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(child: tiles[0]),
+                            const SizedBox(width: 10),
+                            Expanded(child: tiles[1]),
+                          ],
+                        ),
+                        const SizedBox(height: 10),
+                        Row(
+                          children: [
+                            Expanded(child: tiles[2]),
+                            const SizedBox(width: 10),
+                            Expanded(child: tiles[3]),
+                          ],
+                        ),
+                      ],
+                    );
                   },
                 ),
               ),
@@ -1617,6 +1578,7 @@ class _AddEditMarketingLeadDialogState extends ConsumerState<AddEditMarketingLea
       initialDate: _visitDates[index] ?? DateTime.now(),
       firstDate: DateTime(2000),
       lastDate: DateTime(2100),
+      initialEntryMode: DatePickerEntryMode.input,
     );
     if (picked != null) {
       setState(() {
@@ -1636,6 +1598,7 @@ class _AddEditMarketingLeadDialogState extends ConsumerState<AddEditMarketingLea
     final TimeOfDay? picked = await showTimePicker(
       context: context,
       initialTime: initialTime,
+      initialEntryMode: TimePickerEntryMode.input,
     );
     if (picked != null) {
       setState(() {
@@ -1645,28 +1608,23 @@ class _AddEditMarketingLeadDialogState extends ConsumerState<AddEditMarketingLea
   }
 
   Future<void> _pickPhoto(int index) async {
-    ref.read(isPickingFileProvider.notifier).state = true;
-    try {
-      final result = await FilePicker.platform.pickFiles(type: FileType.any);
-      if (result != null && result.files.single.path != null) {
-        final File srcFile = File(result.files.single.path!);
-        
-        // Ask user to rename attachment
-        final customFileName = await showRenameFileDialog(context, srcFile.path);
-        if (customFileName == null) {
-          return; // User canceled upload
-        }
-
-        // Save locally
-        final localFileName = 'marketing_${DateTime.now().millisecondsSinceEpoch}_$customFileName';
-        await AppStorageService.saveDocumentLocally(srcFile, localFileName);
-
-        setState(() {
-          _visitPhotos[index].add(localFileName);
-        });
+    final picked = await pickAttachmentFile(context, ref);
+    if (picked != null) {
+      if (!mounted) return;
+      // Ask user to rename attachment
+      final customFileName = await showRenameFileDialog(context, picked.file.path);
+      if (customFileName == null) {
+        return; // User canceled upload
       }
-    } finally {
-      ref.read(isPickingFileProvider.notifier).state = false;
+
+      // Save locally
+      final localFileName = 'marketing_${DateTime.now().millisecondsSinceEpoch}_$customFileName';
+      await AppStorageService.saveDocumentLocally(picked.file, localFileName);
+
+      if (!mounted) return;
+      setState(() {
+        _visitPhotos[index].add(localFileName);
+      });
     }
   }
 

@@ -113,50 +113,12 @@ class _WorkManagementScreenState extends ConsumerState<WorkManagementScreen> {
                         ),
                       ),
                       // 3 Company Tabs Selector
-                      Container(
-                        margin: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                        padding: const EdgeInsets.all(3),
-                        decoration: BoxDecoration(
-                          color: Colors.grey.withOpacity(0.12),
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: Row(
-                          children: List.generate(3, (index) {
-                            final isTabSelected = selectedTabIndex == index;
-                            final tabTitle = tabNames.length > index ? tabNames[index] : 'Tab ${index + 1}';
-                            final thisTabColor = tabHeaderColors[index.clamp(0, tabHeaderColors.length - 1)];
-
-                            return Expanded(
-                              child: GestureDetector(
-                                onTap: () {
-                                  ref.read(selectedWorkTabIndexProvider.notifier).state = index;
-                                },
-                                child: AnimatedContainer(
-                                  duration: const Duration(milliseconds: 150),
-                                  padding: const EdgeInsets.symmetric(vertical: 8),
-                                  decoration: BoxDecoration(
-                                    color: isTabSelected ? thisTabColor : Colors.transparent,
-                                    borderRadius: BorderRadius.circular(8),
-                                    boxShadow: isTabSelected
-                                        ? [BoxShadow(color: thisTabColor.withOpacity(0.35), blurRadius: 4, offset: const Offset(0, 2))]
-                                        : [],
-                                  ),
-                                  child: Center(
-                                    child: Text(
-                                      tabTitle,
-                                      style: TextStyle(
-                                        fontSize: 11,
-                                        fontWeight: isTabSelected ? FontWeight.bold : FontWeight.w600,
-                                        color: isTabSelected ? Colors.white : AppColors.mutedText,
-                                      ),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            );
-                          }),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                        child: _buildWorkTabSelector(
+                          selectedTabIndex: selectedTabIndex,
+                          tabNames: tabNames,
+                          tabHeaderColors: tabHeaderColors,
                         ),
                       ),
                       const Divider(height: 1),
@@ -335,50 +297,10 @@ class _WorkManagementScreenState extends ConsumerState<WorkManagementScreen> {
                       Row(
                         children: [
                           Expanded(
-                            child: Container(
-                              padding: const EdgeInsets.all(3),
-                              decoration: BoxDecoration(
-                                color: Colors.grey.withOpacity(0.12),
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                              child: Row(
-                                children: List.generate(3, (index) {
-                                  final isTabSelected = selectedTabIndex == index;
-                                  final tabTitle = tabNames.length > index ? tabNames[index] : 'Tab ${index + 1}';
-                                  final thisTabColor = tabHeaderColors[index.clamp(0, tabHeaderColors.length - 1)];
-
-                                  return Expanded(
-                                    child: GestureDetector(
-                                      onTap: () {
-                                        ref.read(selectedWorkTabIndexProvider.notifier).state = index;
-                                      },
-                                      child: AnimatedContainer(
-                                        duration: const Duration(milliseconds: 150),
-                                        padding: const EdgeInsets.symmetric(vertical: 8),
-                                        decoration: BoxDecoration(
-                                          color: isTabSelected ? thisTabColor : Colors.transparent,
-                                          borderRadius: BorderRadius.circular(8),
-                                          boxShadow: isTabSelected
-                                              ? [BoxShadow(color: thisTabColor.withOpacity(0.35), blurRadius: 4, offset: const Offset(0, 2))]
-                                              : [],
-                                        ),
-                                        child: Center(
-                                          child: Text(
-                                            tabTitle,
-                                            style: TextStyle(
-                                              fontSize: 11,
-                                              fontWeight: isTabSelected ? FontWeight.bold : FontWeight.w600,
-                                              color: isTabSelected ? Colors.white : AppColors.mutedText,
-                                            ),
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  );
-                                }),
-                              ),
+                            child: _buildWorkTabSelector(
+                              selectedTabIndex: selectedTabIndex,
+                              tabNames: tabNames,
+                              tabHeaderColors: tabHeaderColors,
                             ),
                           ),
                           const SizedBox(width: 4),
@@ -593,6 +515,61 @@ class _WorkManagementScreenState extends ConsumerState<WorkManagementScreen> {
     );
   }
 
+  Widget _buildWorkTabSelector({
+    required int selectedTabIndex,
+    required List<String> tabNames,
+    required List<Color> tabHeaderColors,
+  }) {
+    return Container(
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(
+        color: AppColors.mutedText.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Row(
+        children: List.generate(3, (index) {
+          final isTabSelected = selectedTabIndex == index;
+          final tabTitle = tabNames.length > index ? tabNames[index] : 'Tab ${index + 1}';
+          final thisTabColor = tabHeaderColors[index.clamp(0, tabHeaderColors.length - 1)];
+
+          return Expanded(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 2),
+              child: GestureDetector(
+                onTap: () {
+                  ref.read(selectedWorkTabIndexProvider.notifier).state = index;
+                },
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 150),
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  decoration: BoxDecoration(
+                    color: isTabSelected ? thisTabColor : thisTabColor.withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(8),
+                    boxShadow: isTabSelected
+                        ? [BoxShadow(color: thisTabColor.withValues(alpha: 0.35), blurRadius: 4, offset: const Offset(0, 2))]
+                        : [],
+                  ),
+                  child: Center(
+                    child: Text(
+                      tabTitle,
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: isTabSelected ? FontWeight.bold : FontWeight.w600,
+                        color: isTabSelected ? Colors.white : thisTabColor.withValues(alpha: 0.85),
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+        }),
+      ),
+    );
+  }
+
   Widget _buildWorkTracker(int companyId) {
     final tasksAsync = ref.watch(taskListProvider);
     final selectedDate = ref.watch(selectedDateProvider);
@@ -690,6 +667,7 @@ class _WorkManagementScreenState extends ConsumerState<WorkManagementScreen> {
                           initialDate: selectedDate,
                           firstDate: DateTime(2020),
                           lastDate: DateTime(2100),
+                          initialEntryMode: DatePickerEntryMode.input,
                         );
                         if (picked != null) {
                           ref.read(selectedDateProvider.notifier).state = picked;
@@ -745,6 +723,15 @@ class _WorkManagementScreenState extends ConsumerState<WorkManagementScreen> {
                     ],
                   ),
                 );
+              }
+
+              final visibleIds = tasks.map((t) => t.id).toSet();
+              if (_selectedTaskIds.any((id) => !visibleIds.contains(id))) {
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  if (mounted) {
+                    setState(() => _selectedTaskIds.removeWhere((id) => !visibleIds.contains(id)));
+                  }
+                });
               }
 
               final bool allSelected = tasks.isNotEmpty && tasks.every((t) => _selectedTaskIds.contains(t.id));
@@ -1145,6 +1132,7 @@ class _WorkManagementScreenState extends ConsumerState<WorkManagementScreen> {
     String method = existingTask?.communicationMethod ?? 'In Person';
     bool carryForward = existingTask?.carryForwardRequired ?? true;
     String? validationError;
+    bool isSaving = false;
 
     showDialog(
       context: context,
@@ -1213,6 +1201,7 @@ class _WorkManagementScreenState extends ConsumerState<WorkManagementScreen> {
                           initialDate: createdDate,
                           firstDate: DateTime(2020),
                           lastDate: DateTime(2100),
+                          initialEntryMode: DatePickerEntryMode.input,
                         );
                         if (picked != null) {
                           setDialogState(() => createdDate = picked);
@@ -1296,6 +1285,7 @@ class _WorkManagementScreenState extends ConsumerState<WorkManagementScreen> {
                             final picked = await showTimePicker(
                               context: context,
                               initialTime: TimeOfDay.now(),
+                              initialEntryMode: TimePickerEntryMode.input,
                             );
                             if (picked != null) {
                               setDialogState(() {
@@ -1413,6 +1403,7 @@ class _WorkManagementScreenState extends ConsumerState<WorkManagementScreen> {
           TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
           ElevatedButton.icon(
             onPressed: () async {
+              if (isSaving) return;
               final clientName = nameController.text.trim();
               final purpose = purposeController.text.trim();
 
@@ -1459,6 +1450,7 @@ class _WorkManagementScreenState extends ConsumerState<WorkManagementScreen> {
                 ..isDeleted = false
                 ..updatedAt = DateTime.now();
 
+              isSaving = true;
               try {
                 await db.saveTask(task);
                 ref.invalidate(taskListProvider);
@@ -1475,6 +1467,7 @@ class _WorkManagementScreenState extends ConsumerState<WorkManagementScreen> {
                   );
                 }
               } catch (e) {
+                isSaving = false;
                 if (context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
@@ -1521,14 +1514,16 @@ class _WorkManagementScreenState extends ConsumerState<WorkManagementScreen> {
   }
 
   void _deleteSelectedTasks(List<WorkTask> allTasks) async {
-    if (_selectedTaskIds.isEmpty) return;
-    final count = _selectedTaskIds.length;
+    final visibleIds = allTasks.map((t) => t.id).toSet();
+    final idsToDelete = _selectedTaskIds.where(visibleIds.contains).toList();
+    if (idsToDelete.isEmpty) return;
+    final count = idsToDelete.length;
     final check = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         title: Text('Delete $count Selected Task${count > 1 ? "s" : ""}?'),
         content: Text(
-          'Are you sure you want to permanently delete $count selected work task log${count > 1 ? "s" : ""}? Any carry-forward copies will also be removed.',
+          'Are you sure you want to permanently delete $count selected work task log${count > 1 ? "s" : ""}?',
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
@@ -1542,9 +1537,10 @@ class _WorkManagementScreenState extends ConsumerState<WorkManagementScreen> {
 
     if (check == true) {
       final db = ref.read(databaseServiceProvider);
-      await db.deleteMultipleTasks(_selectedTaskIds.toList());
+      await db.deleteMultipleTasks(idsToDelete);
+      if (!mounted) return;
       setState(() {
-        _selectedTaskIds.clear();
+        _selectedTaskIds.removeAll(idsToDelete);
       });
       ref.invalidate(taskListProvider);
       ref.invalidate(todayTasksProvider);
@@ -1571,6 +1567,7 @@ class _WorkManagementScreenState extends ConsumerState<WorkManagementScreen> {
     if (check == true) {
       final db = ref.read(databaseServiceProvider);
       await db.deleteTask(task.id);
+      if (!mounted) return;
       setState(() {
         _selectedTaskIds.remove(task.id);
       });

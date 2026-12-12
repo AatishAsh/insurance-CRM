@@ -14,6 +14,7 @@ import 'package:share_plus/share_plus.dart';
 import '../models/customer.dart';
 import '../models/daily_note.dart';
 import '../providers/events_provider.dart';
+import 'app_storage_service.dart';
 
 class DashboardExportService {
   /// Generates a professional PDF report of today's event summary and opens the system Share/Print dialog.
@@ -877,6 +878,263 @@ class DashboardExportService {
     await saveAndDownloadPdf(bytes, fileName, context: context);
   }
 
+  static Future<pw.MemoryImage?> _loadLogoImage() async {
+    try {
+      final logoBytes = (await rootBundle.load('assets/images/logo.png')).buffer.asUint8List();
+      return pw.MemoryImage(logoBytes);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static Future<pw.ThemeData?> _loadReceiptPdfTheme() async {
+    try {
+      final regularData = await rootBundle.load('assets/fonts/NotoSans-Regular.ttf');
+      final boldData = await rootBundle.load('assets/fonts/NotoSans-Bold.ttf');
+      return pw.ThemeData.withFont(
+        base: pw.Font.ttf(regularData),
+        bold: pw.Font.ttf(boldData),
+      );
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static pw.Widget _buildReceiptCompanyHeader(
+    pw.MemoryImage? logoImage,
+    String title,
+    String subtitle, {
+    pw.Widget? trailing,
+  }) {
+    return pw.Container(
+      padding: const pw.EdgeInsets.all(14),
+      decoration: pw.BoxDecoration(
+        color: PdfColors.blue50,
+        borderRadius: pw.BorderRadius.circular(8),
+        border: pw.Border.all(color: PdfColors.blue200),
+      ),
+      child: pw.Row(
+        mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+        crossAxisAlignment: pw.CrossAxisAlignment.center,
+        children: [
+          pw.Expanded(
+            child: pw.Row(
+              crossAxisAlignment: pw.CrossAxisAlignment.center,
+              children: [
+                if (logoImage != null) ...[
+                  pw.Image(logoImage, width: 42, height: 42),
+                  pw.SizedBox(width: 12),
+                ],
+                pw.Expanded(
+                  child: pw.Column(
+                    crossAxisAlignment: pw.CrossAxisAlignment.start,
+                    children: [
+                      pw.Text(
+                        'JJ CRM',
+                        style: pw.TextStyle(fontSize: 16, fontWeight: pw.FontWeight.bold, color: PdfColors.blue900),
+                      ),
+                      pw.SizedBox(height: 2),
+                      pw.Text(
+                        title,
+                        style: pw.TextStyle(fontSize: 11, fontWeight: pw.FontWeight.bold, color: PdfColors.black),
+                      ),
+                      pw.SizedBox(height: 2),
+                      pw.Text(
+                        subtitle,
+                        style: const pw.TextStyle(fontSize: 9.5, color: PdfColors.grey700),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (trailing != null) ...[
+            pw.SizedBox(width: 12),
+            trailing,
+          ],
+        ],
+      ),
+    );
+  }
+
+  /// Generates a downloadable PDF voucher for a single [CustomerReceiptItem].
+  static Future<void> exportSingleReceiptPdf(
+    Customer customer,
+    CustomerReceiptItem receipt, {
+    BuildContext? context,
+  }) async {
+    final pdfTheme = await _loadReceiptPdfTheme();
+    final logoImage = await _loadLogoImage();
+    final pdf = pw.Document(theme: pdfTheme);
+    final currencySymbol = pdfTheme != null ? '₹' : 'Rs.';
+
+    final dt = receipt.receiptDate;
+    final dateStr = dt != null ? DateFormat('dd MMM yyyy').format(dt.toLocal()) : 'N/A';
+    final timeStr = dt != null ? DateFormat('hh:mm a').format(dt.toLocal()) : 'N/A';
+
+    pw.MemoryImage? attachmentImage;
+    if (receipt.attachmentFileName != null && receipt.attachmentFileName!.trim().isNotEmpty) {
+      try {
+        final docsDir = await AppStorageService.getCustomerDocumentsDirectory();
+        final file = File('${docsDir.path}/${receipt.attachmentFileName!.trim()}');
+        final lower = receipt.attachmentFileName!.toLowerCase();
+        final isImage = lower.endsWith('.png') ||
+            lower.endsWith('.jpg') ||
+            lower.endsWith('.jpeg') ||
+            lower.endsWith('.webp');
+        if (isImage && await file.exists()) {
+          final imgBytes = await file.readAsBytes();
+          attachmentImage = pw.MemoryImage(imgBytes);
+        }
+      } catch (_) {}
+    }
+
+    pdf.addPage(
+      pw.MultiPage(
+        pageFormat: PdfPageFormat.a4,
+        margin: const pw.EdgeInsets.all(28),
+        build: (pw.Context pdfContext) {
+          return [
+            _buildReceiptCompanyHeader(
+              logoImage,
+              'PAYMENT RECEIPT',
+              'Customer: ${customer.name} (${customer.customerId ?? 'ID #${customer.id}'})',
+              trailing: pw.Column(
+                crossAxisAlignment: pw.CrossAxisAlignment.end,
+                children: [
+                  pw.Text('Date: $dateStr', style: pw.TextStyle(fontSize: 10, fontWeight: pw.FontWeight.bold)),
+                  pw.Text('Time: $timeStr', style: const pw.TextStyle(fontSize: 10, color: PdfColors.grey700)),
+                ],
+              ),
+            ),
+            pw.SizedBox(height: 18),
+            pw.Table(
+              border: pw.TableBorder.all(color: PdfColors.grey300),
+              columnWidths: {
+                0: const pw.FlexColumnWidth(2),
+                1: const pw.FlexColumnWidth(3),
+              },
+              children: [
+                _buildReceiptDetailRow('Name', receipt.name ?? customer.name),
+                _buildReceiptDetailRow('Date', dateStr),
+                _buildReceiptDetailRow('Time', timeStr),
+                _buildReceiptDetailRow('Reference / Policy Number', receipt.referencePolicyNumber ?? 'N/A'),
+                _buildReceiptDetailRow(
+                  'Amount',
+                  receipt.amount != null && receipt.amount!.trim().isNotEmpty
+                      ? '$currencySymbol ${receipt.amount!.trim()}'
+                      : 'N/A',
+                ),
+                _buildReceiptDetailRow('Payment Mode (Cash / Cheque)', receipt.paymentMode ?? 'N/A'),
+                _buildReceiptDetailRow('Attachment', receipt.attachmentName ?? 'None'),
+              ],
+            ),
+            if (attachmentImage != null) ...[
+              pw.SizedBox(height: 18),
+              pw.Text(
+                'Attached Receipt Image',
+                style: pw.TextStyle(fontSize: 12, fontWeight: pw.FontWeight.bold, color: PdfColors.blue900),
+              ),
+              pw.SizedBox(height: 8),
+              pw.Container(
+                padding: const pw.EdgeInsets.all(6),
+                decoration: pw.BoxDecoration(border: pw.Border.all(color: PdfColors.grey300)),
+                child: pw.Center(
+                  child: pw.Image(attachmentImage, height: 340, fit: pw.BoxFit.contain),
+                ),
+              ),
+            ],
+          ];
+        },
+      ),
+    );
+
+    final bytes = await pdf.save();
+    final sanitizedName = (receipt.name ?? customer.name).replaceAll(RegExp(r'[^\w\s]+'), '').replaceAll(' ', '_');
+    final dateTag = dt != null ? DateFormat('yyyyMMdd_HHmm').format(dt.toLocal()) : 'receipt';
+    final fileName = 'Receipt_${sanitizedName}_$dateTag.pdf';
+    await saveAndDownloadPdf(bytes, fileName, context: context);
+  }
+
+  /// Generates a downloadable PDF summary of all receipts for [customer].
+  static Future<void> exportAllReceiptsPdf(Customer customer, {BuildContext? context}) async {
+    final pdfTheme = await _loadReceiptPdfTheme();
+    final logoImage = await _loadLogoImage();
+    final pdf = pw.Document(theme: pdfTheme);
+    final currencySymbol = pdfTheme != null ? '₹' : 'Rs.';
+
+    final receipts = List<CustomerReceiptItem>.from(customer.receipts)
+      ..sort((a, b) => (b.receiptDate ?? DateTime(1970)).compareTo(a.receiptDate ?? DateTime(1970)));
+
+    pdf.addPage(
+      pw.MultiPage(
+        pageFormat: PdfPageFormat.a4,
+        margin: const pw.EdgeInsets.all(24),
+        build: (pw.Context pdfContext) {
+          return [
+            _buildReceiptCompanyHeader(
+              logoImage,
+              'RECEIPTS REGISTER - ${customer.name}',
+              'Customer ID: ${customer.customerId ?? 'ID #${customer.id}'}   •   Total Receipts: ${receipts.length}',
+            ),
+            pw.SizedBox(height: 14),
+            if (receipts.isEmpty)
+              pw.Text('No receipts recorded.', style: const pw.TextStyle(fontSize: 11, color: PdfColors.grey600))
+            else
+              pw.TableHelper.fromTextArray(
+                border: pw.TableBorder.all(color: PdfColors.grey300),
+                headerStyle: pw.TextStyle(fontSize: 9, fontWeight: pw.FontWeight.bold, color: PdfColors.white),
+                headerDecoration: const pw.BoxDecoration(color: PdfColors.blue800),
+                cellStyle: const pw.TextStyle(fontSize: 9),
+                cellPadding: const pw.EdgeInsets.symmetric(horizontal: 6, vertical: 5),
+                headers: ['#', 'Name', 'Date & Time', 'Ref / Policy No.', 'Amount', 'Cash / Cheque', 'Attachment'],
+                data: List.generate(receipts.length, (i) {
+                  final r = receipts[i];
+                  final dtStr = r.receiptDate != null
+                      ? DateFormat('dd MMM yyyy, hh:mm a').format(r.receiptDate!.toLocal())
+                      : 'N/A';
+                  final amtStr = r.amount != null && r.amount!.trim().isNotEmpty
+                      ? '$currencySymbol ${r.amount!.trim()}'
+                      : 'N/A';
+                  return [
+                    '${i + 1}',
+                    r.name ?? customer.name,
+                    dtStr,
+                    r.referencePolicyNumber ?? 'N/A',
+                    amtStr,
+                    r.paymentMode ?? 'N/A',
+                    r.attachmentName ?? 'None',
+                  ];
+                }),
+              ),
+          ];
+        },
+      ),
+    );
+
+    final bytes = await pdf.save();
+    final sanitizedName = customer.name.replaceAll(RegExp(r'[^\w\s]+'), '').replaceAll(' ', '_');
+    final fileName = 'Receipts_${sanitizedName}_${customer.customerId ?? customer.id}.pdf';
+    await saveAndDownloadPdf(bytes, fileName, context: context);
+  }
+
+  static pw.TableRow _buildReceiptDetailRow(String label, String value) {
+    return pw.TableRow(
+      children: [
+        pw.Container(
+          padding: const pw.EdgeInsets.all(8),
+          color: PdfColors.grey100,
+          child: pw.Text(label, style: pw.TextStyle(fontSize: 10, fontWeight: pw.FontWeight.bold)),
+        ),
+        pw.Container(
+          padding: const pw.EdgeInsets.all(8),
+          child: pw.Text(value, style: const pw.TextStyle(fontSize: 10)),
+        ),
+      ],
+    );
+  }
+
   /// Saves PDF bytes by prompting the user for target directory (FilePicker save path) and opens it automatically.
   static Future<String?> saveAndDownloadPdf(Uint8List pdfBytes, String defaultFileName, {BuildContext? context}) async {
     String? savePath;
@@ -894,9 +1152,11 @@ class DashboardExportService {
     }
 
     if (savePath != null && savePath.isNotEmpty) {
-      final file = File(savePath);
-      if (!await file.exists() || (await file.length()) == 0) {
-        await file.writeAsBytes(pdfBytes);
+      try {
+        final file = File(savePath);
+        await file.writeAsBytes(pdfBytes, flush: true);
+      } catch (e) {
+        debugPrint('Note: FilePicker may have already written content URI: $e');
       }
 
       // Automatically open saved PDF file

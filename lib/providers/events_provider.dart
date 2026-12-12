@@ -58,7 +58,7 @@ final upcomingEventsProvider = FutureProvider<List<UpcomingEvent>>((ref) async {
     // Birthday
     if (customer.dateOfBirth != null) {
       final diff = getDifferenceInDays(customer.dateOfBirth!);
-      if (diff <= 30) {
+      if (diff > 0 && diff <= 30) {
         final age = today.year - customer.dateOfBirth!.toLocal().year;
         events.add(UpcomingEvent(
           title: "${customer.name}'s Birthday",
@@ -76,7 +76,7 @@ final upcomingEventsProvider = FutureProvider<List<UpcomingEvent>>((ref) async {
       for (int i = 0; i < customer.childrenDOBs!.length; i++) {
         final childDob = customer.childrenDOBs![i];
         final diff = getDifferenceInDays(childDob);
-        if (diff <= 30) {
+        if (diff > 0 && diff <= 30) {
           final age = today.year - childDob.toLocal().year;
           events.add(UpcomingEvent(
             title: "${customer.name}'s Child Birthday",
@@ -93,7 +93,7 @@ final upcomingEventsProvider = FutureProvider<List<UpcomingEvent>>((ref) async {
     // Wedding Anniversary
     if (customer.weddingAnniversary != null) {
       final diff = getDifferenceInDays(customer.weddingAnniversary!);
-      if (diff <= 30) {
+      if (diff > 0 && diff <= 30) {
         final years = today.year - customer.weddingAnniversary!.toLocal().year;
         events.add(UpcomingEvent(
           title: "${customer.name}'s Anniversary",
@@ -111,7 +111,7 @@ final upcomingEventsProvider = FutureProvider<List<UpcomingEvent>>((ref) async {
     if (customer.personalAccidentDate != null || hasPA) {
       if (customer.personalAccidentDate != null) {
         final diff = getDifferenceInDays(customer.personalAccidentDate!);
-        if (diff <= 30) {
+        if (diff > 0 && diff <= 30) {
           final years = today.year - customer.personalAccidentDate!.toLocal().year;
           final yearsText = years > 0 ? ' ($years Yr Anniversary)' : '';
           events.add(UpcomingEvent(
@@ -130,7 +130,7 @@ final upcomingEventsProvider = FutureProvider<List<UpcomingEvent>>((ref) async {
     void addReminder(DateTime? remDate, String? note, String num) {
       if (remDate == null) return;
       final diff = remDate.toLocal().difference(todayNormalized).inDays;
-      if (diff >= 0 && diff <= 30) {
+      if (diff > 0 && diff <= 30) {
         final noteText = note != null && note.trim().isNotEmpty ? ' - $note' : '';
         events.add(UpcomingEvent(
           title: "Follow-up reminder: ${customer.name}",
@@ -165,7 +165,7 @@ final upcomingEventsProvider = FutureProvider<List<UpcomingEvent>>((ref) async {
       final localVisitDate = visit.visitDate!.toLocal();
       final visitDateNormalized = DateTime(localVisitDate.year, localVisitDate.month, localVisitDate.day);
       final diff = visitDateNormalized.difference(todayNormalized).inDays;
-      if (diff >= 0 && diff <= 30) {
+      if (diff > 0 && diff <= 30) {
         final timeStr = visit.visitTime != null && visit.visitTime!.isNotEmpty ? ' at ${visit.visitTime}' : '';
         final noteStr = visit.visitNote != null && visit.visitNote!.isNotEmpty ? ' - ${visit.visitNote}' : '';
         events.add(UpcomingEvent(
@@ -227,8 +227,8 @@ final todaySummaryEventsProvider = FutureProvider<List<TodayEventSummaryItem>>((
   
   // Target tomorrow's date for Dashboard work & event summary
   final targetDate = DateTime.now().add(const Duration(days: 1));
-  await db.carryForwardIncompleteTasks(targetDate);
-  final tasks = await db.getTasksForDate(targetDate);
+  await db.carryForwardIncompleteTasks(DateTime.now());
+  final tasks = await db.getTasksIncludingCarryForward(targetDate);
 
   final List<TodayEventSummaryItem> items = [];
 

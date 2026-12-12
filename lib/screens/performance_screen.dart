@@ -957,6 +957,7 @@ class _PerformanceScreenState extends ConsumerState<PerformanceScreen> {
                                             initialDate: initialDate,
                                             firstDate: DateTime(2000),
                                             lastDate: DateTime(2100),
+                                            initialEntryMode: DatePickerEntryMode.input,
                                           );
                                           if (picked != null) {
                                             final formatted = DateFormat('dd/MM/yyyy').format(picked);
@@ -1055,10 +1056,6 @@ class _PerformanceScreenState extends ConsumerState<PerformanceScreen> {
                   spacing: 12,
                   runSpacing: 8,
                   children: [
-                    Text(
-                      'Showing ${totalEntries == 0 ? 0 : startIndex + 1} to $endIndex of $totalEntries entries (10 per page)',
-                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Colors.blue.shade900),
-                    ),
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -1477,10 +1474,6 @@ class _PerformanceScreenState extends ConsumerState<PerformanceScreen> {
                       style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.headingText),
                     ),
                   ],
-                ),
-                Text(
-                  '7 Columns Matrix',
-                  style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Colors.blue.shade700),
                 ),
               ],
             ),

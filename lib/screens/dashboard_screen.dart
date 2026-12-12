@@ -169,49 +169,72 @@ class DashboardScreen extends ConsumerWidget {
                     LayoutBuilder(
                       builder: (context, constraints) {
                         final bool isWide = constraints.maxWidth > 700;
-                        return GridView.count(
-                          crossAxisCount: isWide ? 4 : 2,
-                          crossAxisSpacing: 10,
-                          mainAxisSpacing: 10,
-                          childAspectRatio: isWide ? 1.5 : 1.7,
-                          shrinkWrap: true,
-                          physics: const NeverScrollableScrollPhysics(),
+                        final tiles = [
+                          _buildStatTile(
+                            title: 'Total Summary',
+                            count: allItems.length,
+                            icon: Icons.dashboard_customize_rounded,
+                            bg: AppColors.badgeBlueBg,
+                            fg: AppColors.skyBlue,
+                            isSelected: selectedFilter == 'All',
+                            onTap: () => ref.read(dashboardFilterCategoryProvider.notifier).state = 'All',
+                          ),
+                          _buildStatTile(
+                            title: 'Reminders',
+                            count: reminderCount,
+                            icon: Icons.alarm_rounded,
+                            bg: AppColors.badgeGreenBg,
+                            fg: AppColors.badgeGreenText,
+                            isSelected: selectedFilter == 'Reminders',
+                            onTap: () => ref.read(dashboardFilterCategoryProvider.notifier).state = 'Reminders',
+                          ),
+                          _buildStatTile(
+                            title: 'Work Tasks',
+                            count: taskCount,
+                            icon: Icons.task_alt_rounded,
+                            bg: AppColors.badgeCyanBg,
+                            fg: AppColors.badgeCyanText,
+                            isSelected: selectedFilter == 'Tasks',
+                            onTap: () => ref.read(dashboardFilterCategoryProvider.notifier).state = 'Tasks',
+                          ),
+                          _buildStatTile(
+                            title: 'Marketing Leads',
+                            count: marketingCount,
+                            icon: Icons.campaign_rounded,
+                            bg: AppColors.badgeRoseBg,
+                            fg: AppColors.badgeRoseText,
+                            isSelected: selectedFilter == 'Marketing',
+                            onTap: () => ref.read(dashboardFilterCategoryProvider.notifier).state = 'Marketing',
+                          ),
+                        ];
+
+                        if (isWide) {
+                          return Row(
+                            children: [
+                              for (int i = 0; i < tiles.length; i++) ...[
+                                Expanded(child: tiles[i]),
+                                if (i < tiles.length - 1) const SizedBox(width: 10),
+                              ],
+                            ],
+                          );
+                        }
+
+                        return Column(
                           children: [
-                            _buildStatTile(
-                              title: 'Total Summary',
-                              count: allItems.length,
-                              icon: Icons.dashboard_customize_rounded,
-                              bg: AppColors.badgeBlueBg,
-                              fg: AppColors.skyBlue,
-                              isSelected: selectedFilter == 'All',
-                              onTap: () => ref.read(dashboardFilterCategoryProvider.notifier).state = 'All',
+                            Row(
+                              children: [
+                                Expanded(child: tiles[0]),
+                                const SizedBox(width: 10),
+                                Expanded(child: tiles[1]),
+                              ],
                             ),
-                            _buildStatTile(
-                              title: 'Reminders',
-                              count: reminderCount,
-                              icon: Icons.alarm_rounded,
-                              bg: AppColors.badgeGreenBg,
-                              fg: AppColors.badgeGreenText,
-                              isSelected: selectedFilter == 'Reminders',
-                              onTap: () => ref.read(dashboardFilterCategoryProvider.notifier).state = 'Reminders',
-                            ),
-                            _buildStatTile(
-                              title: 'Work Tasks',
-                              count: taskCount,
-                              icon: Icons.task_alt_rounded,
-                              bg: AppColors.badgeCyanBg,
-                              fg: AppColors.badgeCyanText,
-                              isSelected: selectedFilter == 'Tasks',
-                              onTap: () => ref.read(dashboardFilterCategoryProvider.notifier).state = 'Tasks',
-                            ),
-                            _buildStatTile(
-                              title: 'Marketing Leads',
-                              count: marketingCount,
-                              icon: Icons.campaign_rounded,
-                              bg: AppColors.badgeRoseBg,
-                              fg: AppColors.badgeRoseText,
-                              isSelected: selectedFilter == 'Marketing',
-                              onTap: () => ref.read(dashboardFilterCategoryProvider.notifier).state = 'Marketing',
+                            const SizedBox(height: 10),
+                            Row(
+                              children: [
+                                Expanded(child: tiles[2]),
+                                const SizedBox(width: 10),
+                                Expanded(child: tiles[3]),
+                              ],
                             ),
                           ],
                         );
@@ -375,57 +398,55 @@ class DashboardScreen extends ConsumerWidget {
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(14),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 150),
-          padding: const EdgeInsets.all(12),
+          constraints: const BoxConstraints(minHeight: 56),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           decoration: BoxDecoration(
-            color: isSelected ? bg : AppColors.cardSurface,
-            borderRadius: BorderRadius.circular(16),
+            color: isSelected ? fg : bg,
+            borderRadius: BorderRadius.circular(14),
             border: Border.all(
-              color: isSelected ? fg : AppColors.cardBorder,
+              color: isSelected ? fg : fg.withValues(alpha: 0.28),
               width: isSelected ? 2 : 1,
             ),
             boxShadow: [
               isSelected
-                  ? BoxShadow(color: fg.withOpacity(0.2), blurRadius: 10, offset: const Offset(0, 4))
+                  ? BoxShadow(color: fg.withValues(alpha: 0.28), blurRadius: 10, offset: const Offset(0, 4))
                   : AppColors.softShadow,
             ],
           ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.start,
+          child: Row(
             children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(6),
-                    decoration: BoxDecoration(
-                      color: bg,
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: Icon(icon, color: fg, size: 18),
-                  ),
-                  Text(
-                    '$count',
-                    style: TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                      color: fg,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 6),
-              Text(
-                title,
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.bold,
-                  color: isSelected ? fg : AppColors.headingText,
+              Container(
+                padding: const EdgeInsets.all(7),
+                decoration: BoxDecoration(
+                  color: isSelected ? Colors.white.withValues(alpha: 0.22) : AppColors.cardSurface.withValues(alpha: 0.75),
+                  borderRadius: BorderRadius.circular(10),
                 ),
-                overflow: TextOverflow.ellipsis,
+                child: Icon(icon, color: isSelected ? Colors.white : fg, size: 18),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  title,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                    color: isSelected ? Colors.white : AppColors.headingText,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                '$count',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  color: isSelected ? Colors.white : fg,
+                ),
               ),
             ],
           ),
@@ -811,6 +832,7 @@ class _DayTaskNotesCardState extends ConsumerState<DayTaskNotesCard> {
     final picked = await showTimePicker(
       context: context,
       initialTime: now,
+      initialEntryMode: TimePickerEntryMode.input,
     );
     if (picked != null) {
       if (!mounted) return;

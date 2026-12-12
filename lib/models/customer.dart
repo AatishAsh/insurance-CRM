@@ -33,6 +33,17 @@ class CustomerReminderItem {
   String? note;
 }
 
+@embedded
+class CustomerReceiptItem {
+  String? name;
+  DateTime? receiptDate; // Stores both date and time
+  String? referencePolicyNumber;
+  String? amount;
+  String? paymentMode; // 'Cash' or 'Cheque'
+  String? attachmentName;
+  String? attachmentFileName; // Local filename in customer documents storage
+}
+
 @collection
 class Customer {
   Id id = Isar.autoIncrement;
@@ -186,6 +197,9 @@ class Customer {
 
   // Documents
   List<CustomerDocument> documents = [];
+
+  // Receipts
+  List<CustomerReceiptItem> receipts = [];
 
   // Notes
   String? notes;

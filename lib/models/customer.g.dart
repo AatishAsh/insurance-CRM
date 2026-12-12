@@ -409,170 +409,176 @@ const CustomerSchema = CollectionSchema(
       name: r'qualification',
       type: IsarType.string,
     ),
-    r'referenceAge': PropertySchema(
+    r'receipts': PropertySchema(
       id: 78,
+      name: r'receipts',
+      type: IsarType.objectList,
+      target: r'CustomerReceiptItem',
+    ),
+    r'referenceAge': PropertySchema(
+      id: 79,
       name: r'referenceAge',
       type: IsarType.string,
     ),
     r'referenceFriendName': PropertySchema(
-      id: 79,
+      id: 80,
       name: r'referenceFriendName',
       type: IsarType.string,
     ),
     r'referenceMobile': PropertySchema(
-      id: 80,
+      id: 81,
       name: r'referenceMobile',
       type: IsarType.string,
     ),
     r'references': PropertySchema(
-      id: 81,
+      id: 82,
       name: r'references',
       type: IsarType.objectList,
       target: r'CustomerReferenceItem',
     ),
     r'reminderDate1': PropertySchema(
-      id: 82,
+      id: 83,
       name: r'reminderDate1',
       type: IsarType.dateTime,
     ),
     r'reminderDate2': PropertySchema(
-      id: 83,
+      id: 84,
       name: r'reminderDate2',
       type: IsarType.dateTime,
     ),
     r'reminderDate3': PropertySchema(
-      id: 84,
+      id: 85,
       name: r'reminderDate3',
       type: IsarType.dateTime,
     ),
     r'reminderDate4': PropertySchema(
-      id: 85,
+      id: 86,
       name: r'reminderDate4',
       type: IsarType.dateTime,
     ),
     r'reminderDate5': PropertySchema(
-      id: 86,
+      id: 87,
       name: r'reminderDate5',
       type: IsarType.dateTime,
     ),
     r'reminderNote1': PropertySchema(
-      id: 87,
+      id: 88,
       name: r'reminderNote1',
       type: IsarType.string,
     ),
     r'reminderNote2': PropertySchema(
-      id: 88,
+      id: 89,
       name: r'reminderNote2',
       type: IsarType.string,
     ),
     r'reminderNote3': PropertySchema(
-      id: 89,
+      id: 90,
       name: r'reminderNote3',
       type: IsarType.string,
     ),
     r'reminderNote4': PropertySchema(
-      id: 90,
+      id: 91,
       name: r'reminderNote4',
       type: IsarType.string,
     ),
     r'reminderNote5': PropertySchema(
-      id: 91,
+      id: 92,
       name: r'reminderNote5',
       type: IsarType.string,
     ),
     r'reminders': PropertySchema(
-      id: 92,
+      id: 93,
       name: r'reminders',
       type: IsarType.objectList,
       target: r'CustomerReminderItem',
     ),
     r'rider': PropertySchema(
-      id: 93,
+      id: 94,
       name: r'rider',
       type: IsarType.string,
     ),
     r'riskCover': PropertySchema(
-      id: 94,
+      id: 95,
       name: r'riskCover',
       type: IsarType.string,
     ),
     r'selfAadhaarNumber': PropertySchema(
-      id: 95,
+      id: 96,
       name: r'selfAadhaarNumber',
       type: IsarType.string,
     ),
     r'selfCompany': PropertySchema(
-      id: 96,
+      id: 97,
       name: r'selfCompany',
       type: IsarType.string,
     ),
     r'selfPolicyNumber': PropertySchema(
-      id: 97,
+      id: 98,
       name: r'selfPolicyNumber',
       type: IsarType.string,
     ),
     r'selfSumAssured1': PropertySchema(
-      id: 98,
+      id: 99,
       name: r'selfSumAssured1',
       type: IsarType.string,
     ),
     r'selfSumAssured2': PropertySchema(
-      id: 99,
+      id: 100,
       name: r'selfSumAssured2',
       type: IsarType.string,
     ),
     r'selfYearOfIssue': PropertySchema(
-      id: 100,
+      id: 101,
       name: r'selfYearOfIssue',
       type: IsarType.string,
     ),
     r'sisterAge': PropertySchema(
-      id: 101,
+      id: 102,
       name: r'sisterAge',
       type: IsarType.string,
     ),
     r'spouseAge': PropertySchema(
-      id: 102,
+      id: 103,
       name: r'spouseAge',
       type: IsarType.string,
     ),
     r'spouseCompany': PropertySchema(
-      id: 103,
+      id: 104,
       name: r'spouseCompany',
       type: IsarType.string,
     ),
     r'spouseDOB': PropertySchema(
-      id: 104,
+      id: 105,
       name: r'spouseDOB',
       type: IsarType.dateTime,
     ),
     r'spouseName': PropertySchema(
-      id: 105,
+      id: 106,
       name: r'spouseName',
       type: IsarType.string,
     ),
     r'spousePolicyNumber': PropertySchema(
-      id: 106,
+      id: 107,
       name: r'spousePolicyNumber',
       type: IsarType.string,
     ),
     r'updatedAt': PropertySchema(
-      id: 107,
+      id: 108,
       name: r'updatedAt',
       type: IsarType.dateTime,
     ),
     r'uuid': PropertySchema(
-      id: 108,
+      id: 109,
       name: r'uuid',
       type: IsarType.string,
     ),
     r'weddingAnniversary': PropertySchema(
-      id: 109,
+      id: 110,
       name: r'weddingAnniversary',
       type: IsarType.dateTime,
     ),
     r'weight': PropertySchema(
-      id: 110,
+      id: 111,
       name: r'weight',
       type: IsarType.string,
     )
@@ -654,7 +660,8 @@ const CustomerSchema = CollectionSchema(
     r'CustomerPlanItem': CustomerPlanItemSchema,
     r'CustomerReminderItem': CustomerReminderItemSchema,
     r'CustomerReferenceItem': CustomerReferenceItemSchema,
-    r'CustomerDocument': CustomerDocumentSchema
+    r'CustomerDocument': CustomerDocumentSchema,
+    r'CustomerReceiptItem': CustomerReceiptItemSchema
   },
   getId: _customerGetId,
   getLinks: _customerGetLinks,
@@ -1083,6 +1090,15 @@ int _customerEstimateSize(
       bytesCount += 3 + value.length * 3;
     }
   }
+  bytesCount += 3 + object.receipts.length * 3;
+  {
+    final offsets = allOffsets[CustomerReceiptItem]!;
+    for (var i = 0; i < object.receipts.length; i++) {
+      final value = object.receipts[i];
+      bytesCount +=
+          CustomerReceiptItemSchema.estimateSize(value, offsets, allOffsets);
+    }
+  }
   {
     final value = object.referenceAge;
     if (value != null) {
@@ -1331,49 +1347,55 @@ void _customerSerialize(
   writer.writeString(offsets[75], object.premiumMode);
   writer.writeString(offsets[76], object.productName);
   writer.writeString(offsets[77], object.qualification);
-  writer.writeString(offsets[78], object.referenceAge);
-  writer.writeString(offsets[79], object.referenceFriendName);
-  writer.writeString(offsets[80], object.referenceMobile);
+  writer.writeObjectList<CustomerReceiptItem>(
+    offsets[78],
+    allOffsets,
+    CustomerReceiptItemSchema.serialize,
+    object.receipts,
+  );
+  writer.writeString(offsets[79], object.referenceAge);
+  writer.writeString(offsets[80], object.referenceFriendName);
+  writer.writeString(offsets[81], object.referenceMobile);
   writer.writeObjectList<CustomerReferenceItem>(
-    offsets[81],
+    offsets[82],
     allOffsets,
     CustomerReferenceItemSchema.serialize,
     object.references,
   );
-  writer.writeDateTime(offsets[82], object.reminderDate1);
-  writer.writeDateTime(offsets[83], object.reminderDate2);
-  writer.writeDateTime(offsets[84], object.reminderDate3);
-  writer.writeDateTime(offsets[85], object.reminderDate4);
-  writer.writeDateTime(offsets[86], object.reminderDate5);
-  writer.writeString(offsets[87], object.reminderNote1);
-  writer.writeString(offsets[88], object.reminderNote2);
-  writer.writeString(offsets[89], object.reminderNote3);
-  writer.writeString(offsets[90], object.reminderNote4);
-  writer.writeString(offsets[91], object.reminderNote5);
+  writer.writeDateTime(offsets[83], object.reminderDate1);
+  writer.writeDateTime(offsets[84], object.reminderDate2);
+  writer.writeDateTime(offsets[85], object.reminderDate3);
+  writer.writeDateTime(offsets[86], object.reminderDate4);
+  writer.writeDateTime(offsets[87], object.reminderDate5);
+  writer.writeString(offsets[88], object.reminderNote1);
+  writer.writeString(offsets[89], object.reminderNote2);
+  writer.writeString(offsets[90], object.reminderNote3);
+  writer.writeString(offsets[91], object.reminderNote4);
+  writer.writeString(offsets[92], object.reminderNote5);
   writer.writeObjectList<CustomerReminderItem>(
-    offsets[92],
+    offsets[93],
     allOffsets,
     CustomerReminderItemSchema.serialize,
     object.reminders,
   );
-  writer.writeString(offsets[93], object.rider);
-  writer.writeString(offsets[94], object.riskCover);
-  writer.writeString(offsets[95], object.selfAadhaarNumber);
-  writer.writeString(offsets[96], object.selfCompany);
-  writer.writeString(offsets[97], object.selfPolicyNumber);
-  writer.writeString(offsets[98], object.selfSumAssured1);
-  writer.writeString(offsets[99], object.selfSumAssured2);
-  writer.writeString(offsets[100], object.selfYearOfIssue);
-  writer.writeString(offsets[101], object.sisterAge);
-  writer.writeString(offsets[102], object.spouseAge);
-  writer.writeString(offsets[103], object.spouseCompany);
-  writer.writeDateTime(offsets[104], object.spouseDOB);
-  writer.writeString(offsets[105], object.spouseName);
-  writer.writeString(offsets[106], object.spousePolicyNumber);
-  writer.writeDateTime(offsets[107], object.updatedAt);
-  writer.writeString(offsets[108], object.uuid);
-  writer.writeDateTime(offsets[109], object.weddingAnniversary);
-  writer.writeString(offsets[110], object.weight);
+  writer.writeString(offsets[94], object.rider);
+  writer.writeString(offsets[95], object.riskCover);
+  writer.writeString(offsets[96], object.selfAadhaarNumber);
+  writer.writeString(offsets[97], object.selfCompany);
+  writer.writeString(offsets[98], object.selfPolicyNumber);
+  writer.writeString(offsets[99], object.selfSumAssured1);
+  writer.writeString(offsets[100], object.selfSumAssured2);
+  writer.writeString(offsets[101], object.selfYearOfIssue);
+  writer.writeString(offsets[102], object.sisterAge);
+  writer.writeString(offsets[103], object.spouseAge);
+  writer.writeString(offsets[104], object.spouseCompany);
+  writer.writeDateTime(offsets[105], object.spouseDOB);
+  writer.writeString(offsets[106], object.spouseName);
+  writer.writeString(offsets[107], object.spousePolicyNumber);
+  writer.writeDateTime(offsets[108], object.updatedAt);
+  writer.writeString(offsets[109], object.uuid);
+  writer.writeDateTime(offsets[110], object.weddingAnniversary);
+  writer.writeString(offsets[111], object.weight);
 }
 
 Customer _customerDeserialize(
@@ -1474,51 +1496,58 @@ Customer _customerDeserialize(
   object.premiumMode = reader.readStringOrNull(offsets[75]);
   object.productName = reader.readStringOrNull(offsets[76]);
   object.qualification = reader.readStringOrNull(offsets[77]);
-  object.referenceAge = reader.readStringOrNull(offsets[78]);
-  object.referenceFriendName = reader.readStringOrNull(offsets[79]);
-  object.referenceMobile = reader.readStringOrNull(offsets[80]);
+  object.receipts = reader.readObjectList<CustomerReceiptItem>(
+        offsets[78],
+        CustomerReceiptItemSchema.deserialize,
+        allOffsets,
+        CustomerReceiptItem(),
+      ) ??
+      [];
+  object.referenceAge = reader.readStringOrNull(offsets[79]);
+  object.referenceFriendName = reader.readStringOrNull(offsets[80]);
+  object.referenceMobile = reader.readStringOrNull(offsets[81]);
   object.references = reader.readObjectList<CustomerReferenceItem>(
-        offsets[81],
+        offsets[82],
         CustomerReferenceItemSchema.deserialize,
         allOffsets,
         CustomerReferenceItem(),
       ) ??
       [];
-  object.reminderDate1 = reader.readDateTimeOrNull(offsets[82]);
-  object.reminderDate2 = reader.readDateTimeOrNull(offsets[83]);
-  object.reminderDate3 = reader.readDateTimeOrNull(offsets[84]);
-  object.reminderDate4 = reader.readDateTimeOrNull(offsets[85]);
-  object.reminderDate5 = reader.readDateTimeOrNull(offsets[86]);
-  object.reminderNote1 = reader.readStringOrNull(offsets[87]);
-  object.reminderNote2 = reader.readStringOrNull(offsets[88]);
-  object.reminderNote3 = reader.readStringOrNull(offsets[89]);
-  object.reminderNote4 = reader.readStringOrNull(offsets[90]);
-  object.reminderNote5 = reader.readStringOrNull(offsets[91]);
+  object.reminderDate1 = reader.readDateTimeOrNull(offsets[83]);
+  object.reminderDate2 = reader.readDateTimeOrNull(offsets[84]);
+  object.reminderDate3 = reader.readDateTimeOrNull(offsets[85]);
+  object.reminderDate4 = reader.readDateTimeOrNull(offsets[86]);
+  object.reminderDate5 = reader.readDateTimeOrNull(offsets[87]);
+  object.reminderNote1 = reader.readStringOrNull(offsets[88]);
+  object.reminderNote2 = reader.readStringOrNull(offsets[89]);
+  object.reminderNote3 = reader.readStringOrNull(offsets[90]);
+  object.reminderNote4 = reader.readStringOrNull(offsets[91]);
+  object.reminderNote5 = reader.readStringOrNull(offsets[92]);
   object.reminders = reader.readObjectList<CustomerReminderItem>(
-        offsets[92],
+        offsets[93],
         CustomerReminderItemSchema.deserialize,
         allOffsets,
         CustomerReminderItem(),
       ) ??
       [];
-  object.rider = reader.readStringOrNull(offsets[93]);
-  object.riskCover = reader.readStringOrNull(offsets[94]);
-  object.selfAadhaarNumber = reader.readStringOrNull(offsets[95]);
-  object.selfCompany = reader.readStringOrNull(offsets[96]);
-  object.selfPolicyNumber = reader.readStringOrNull(offsets[97]);
-  object.selfSumAssured1 = reader.readStringOrNull(offsets[98]);
-  object.selfSumAssured2 = reader.readStringOrNull(offsets[99]);
-  object.selfYearOfIssue = reader.readStringOrNull(offsets[100]);
-  object.sisterAge = reader.readStringOrNull(offsets[101]);
-  object.spouseAge = reader.readStringOrNull(offsets[102]);
-  object.spouseCompany = reader.readStringOrNull(offsets[103]);
-  object.spouseDOB = reader.readDateTimeOrNull(offsets[104]);
-  object.spouseName = reader.readStringOrNull(offsets[105]);
-  object.spousePolicyNumber = reader.readStringOrNull(offsets[106]);
-  object.updatedAt = reader.readDateTime(offsets[107]);
-  object.uuid = reader.readString(offsets[108]);
-  object.weddingAnniversary = reader.readDateTimeOrNull(offsets[109]);
-  object.weight = reader.readStringOrNull(offsets[110]);
+  object.rider = reader.readStringOrNull(offsets[94]);
+  object.riskCover = reader.readStringOrNull(offsets[95]);
+  object.selfAadhaarNumber = reader.readStringOrNull(offsets[96]);
+  object.selfCompany = reader.readStringOrNull(offsets[97]);
+  object.selfPolicyNumber = reader.readStringOrNull(offsets[98]);
+  object.selfSumAssured1 = reader.readStringOrNull(offsets[99]);
+  object.selfSumAssured2 = reader.readStringOrNull(offsets[100]);
+  object.selfYearOfIssue = reader.readStringOrNull(offsets[101]);
+  object.sisterAge = reader.readStringOrNull(offsets[102]);
+  object.spouseAge = reader.readStringOrNull(offsets[103]);
+  object.spouseCompany = reader.readStringOrNull(offsets[104]);
+  object.spouseDOB = reader.readDateTimeOrNull(offsets[105]);
+  object.spouseName = reader.readStringOrNull(offsets[106]);
+  object.spousePolicyNumber = reader.readStringOrNull(offsets[107]);
+  object.updatedAt = reader.readDateTime(offsets[108]);
+  object.uuid = reader.readString(offsets[109]);
+  object.weddingAnniversary = reader.readDateTimeOrNull(offsets[110]);
+  object.weight = reader.readStringOrNull(offsets[111]);
   return object;
 }
 
@@ -1698,12 +1727,20 @@ P _customerDeserializeProp<P>(
     case 77:
       return (reader.readStringOrNull(offset)) as P;
     case 78:
-      return (reader.readStringOrNull(offset)) as P;
+      return (reader.readObjectList<CustomerReceiptItem>(
+            offset,
+            CustomerReceiptItemSchema.deserialize,
+            allOffsets,
+            CustomerReceiptItem(),
+          ) ??
+          []) as P;
     case 79:
       return (reader.readStringOrNull(offset)) as P;
     case 80:
       return (reader.readStringOrNull(offset)) as P;
     case 81:
+      return (reader.readStringOrNull(offset)) as P;
+    case 82:
       return (reader.readObjectList<CustomerReferenceItem>(
             offset,
             CustomerReferenceItemSchema.deserialize,
@@ -1711,8 +1748,6 @@ P _customerDeserializeProp<P>(
             CustomerReferenceItem(),
           ) ??
           []) as P;
-    case 82:
-      return (reader.readDateTimeOrNull(offset)) as P;
     case 83:
       return (reader.readDateTimeOrNull(offset)) as P;
     case 84:
@@ -1722,7 +1757,7 @@ P _customerDeserializeProp<P>(
     case 86:
       return (reader.readDateTimeOrNull(offset)) as P;
     case 87:
-      return (reader.readStringOrNull(offset)) as P;
+      return (reader.readDateTimeOrNull(offset)) as P;
     case 88:
       return (reader.readStringOrNull(offset)) as P;
     case 89:
@@ -1732,6 +1767,8 @@ P _customerDeserializeProp<P>(
     case 91:
       return (reader.readStringOrNull(offset)) as P;
     case 92:
+      return (reader.readStringOrNull(offset)) as P;
+    case 93:
       return (reader.readObjectList<CustomerReminderItem>(
             offset,
             CustomerReminderItemSchema.deserialize,
@@ -1739,8 +1776,6 @@ P _customerDeserializeProp<P>(
             CustomerReminderItem(),
           ) ??
           []) as P;
-    case 93:
-      return (reader.readStringOrNull(offset)) as P;
     case 94:
       return (reader.readStringOrNull(offset)) as P;
     case 95:
@@ -1762,18 +1797,20 @@ P _customerDeserializeProp<P>(
     case 103:
       return (reader.readStringOrNull(offset)) as P;
     case 104:
-      return (reader.readDateTimeOrNull(offset)) as P;
-    case 105:
       return (reader.readStringOrNull(offset)) as P;
+    case 105:
+      return (reader.readDateTimeOrNull(offset)) as P;
     case 106:
       return (reader.readStringOrNull(offset)) as P;
     case 107:
-      return (reader.readDateTime(offset)) as P;
+      return (reader.readStringOrNull(offset)) as P;
     case 108:
-      return (reader.readString(offset)) as P;
+      return (reader.readDateTime(offset)) as P;
     case 109:
-      return (reader.readDateTimeOrNull(offset)) as P;
+      return (reader.readString(offset)) as P;
     case 110:
+      return (reader.readDateTimeOrNull(offset)) as P;
+    case 111:
       return (reader.readStringOrNull(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
@@ -13200,6 +13237,92 @@ extension CustomerQueryFilter
     });
   }
 
+  QueryBuilder<Customer, Customer, QAfterFilterCondition> receiptsLengthEqualTo(
+      int length) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'receipts',
+        length,
+        true,
+        length,
+        true,
+      );
+    });
+  }
+
+  QueryBuilder<Customer, Customer, QAfterFilterCondition> receiptsIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'receipts',
+        0,
+        true,
+        0,
+        true,
+      );
+    });
+  }
+
+  QueryBuilder<Customer, Customer, QAfterFilterCondition> receiptsIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'receipts',
+        0,
+        false,
+        999999,
+        true,
+      );
+    });
+  }
+
+  QueryBuilder<Customer, Customer, QAfterFilterCondition>
+      receiptsLengthLessThan(
+    int length, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'receipts',
+        0,
+        true,
+        length,
+        include,
+      );
+    });
+  }
+
+  QueryBuilder<Customer, Customer, QAfterFilterCondition>
+      receiptsLengthGreaterThan(
+    int length, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'receipts',
+        length,
+        include,
+        999999,
+        true,
+      );
+    });
+  }
+
+  QueryBuilder<Customer, Customer, QAfterFilterCondition> receiptsLengthBetween(
+    int lower,
+    int upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'receipts',
+        lower,
+        includeLower,
+        upper,
+        includeUpper,
+      );
+    });
+  }
+
   QueryBuilder<Customer, Customer, QAfterFilterCondition> referenceAgeIsNull() {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(const FilterCondition.isNull(
@@ -17404,6 +17527,13 @@ extension CustomerQueryObject
     });
   }
 
+  QueryBuilder<Customer, Customer, QAfterFilterCondition> receiptsElement(
+      FilterQuery<CustomerReceiptItem> q) {
+    return QueryBuilder.apply(this, (query) {
+      return query.object(q, r'receipts');
+    });
+  }
+
   QueryBuilder<Customer, Customer, QAfterFilterCondition> referencesElement(
       FilterQuery<CustomerReferenceItem> q) {
     return QueryBuilder.apply(this, (query) {
@@ -21251,6 +21381,13 @@ extension CustomerQueryProperty
     });
   }
 
+  QueryBuilder<Customer, List<CustomerReceiptItem>, QQueryOperations>
+      receiptsProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'receipts');
+    });
+  }
+
   QueryBuilder<Customer, String?, QQueryOperations> referenceAgeProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'referenceAge');
@@ -24068,3 +24205,1160 @@ extension CustomerReminderItemQueryFilter on QueryBuilder<CustomerReminderItem,
 
 extension CustomerReminderItemQueryObject on QueryBuilder<CustomerReminderItem,
     CustomerReminderItem, QFilterCondition> {}
+
+// coverage:ignore-file
+// ignore_for_file: duplicate_ignore, non_constant_identifier_names, constant_identifier_names, invalid_use_of_protected_member, unnecessary_cast, prefer_const_constructors, lines_longer_than_80_chars, require_trailing_commas, inference_failure_on_function_invocation, unnecessary_parenthesis, unnecessary_raw_strings, unnecessary_null_checks, join_return_with_assignment, prefer_final_locals, avoid_js_rounded_ints, avoid_positional_boolean_parameters, always_specify_types
+
+const CustomerReceiptItemSchema = Schema(
+  name: r'CustomerReceiptItem',
+  id: -3041835987490525223,
+  properties: {
+    r'amount': PropertySchema(
+      id: 0,
+      name: r'amount',
+      type: IsarType.string,
+    ),
+    r'attachmentFileName': PropertySchema(
+      id: 1,
+      name: r'attachmentFileName',
+      type: IsarType.string,
+    ),
+    r'attachmentName': PropertySchema(
+      id: 2,
+      name: r'attachmentName',
+      type: IsarType.string,
+    ),
+    r'name': PropertySchema(
+      id: 3,
+      name: r'name',
+      type: IsarType.string,
+    ),
+    r'paymentMode': PropertySchema(
+      id: 4,
+      name: r'paymentMode',
+      type: IsarType.string,
+    ),
+    r'receiptDate': PropertySchema(
+      id: 5,
+      name: r'receiptDate',
+      type: IsarType.dateTime,
+    ),
+    r'referencePolicyNumber': PropertySchema(
+      id: 6,
+      name: r'referencePolicyNumber',
+      type: IsarType.string,
+    )
+  },
+  estimateSize: _customerReceiptItemEstimateSize,
+  serialize: _customerReceiptItemSerialize,
+  deserialize: _customerReceiptItemDeserialize,
+  deserializeProp: _customerReceiptItemDeserializeProp,
+);
+
+int _customerReceiptItemEstimateSize(
+  CustomerReceiptItem object,
+  List<int> offsets,
+  Map<Type, List<int>> allOffsets,
+) {
+  var bytesCount = offsets.last;
+  {
+    final value = object.amount;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
+  {
+    final value = object.attachmentFileName;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
+  {
+    final value = object.attachmentName;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
+  {
+    final value = object.name;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
+  {
+    final value = object.paymentMode;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
+  {
+    final value = object.referencePolicyNumber;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
+  return bytesCount;
+}
+
+void _customerReceiptItemSerialize(
+  CustomerReceiptItem object,
+  IsarWriter writer,
+  List<int> offsets,
+  Map<Type, List<int>> allOffsets,
+) {
+  writer.writeString(offsets[0], object.amount);
+  writer.writeString(offsets[1], object.attachmentFileName);
+  writer.writeString(offsets[2], object.attachmentName);
+  writer.writeString(offsets[3], object.name);
+  writer.writeString(offsets[4], object.paymentMode);
+  writer.writeDateTime(offsets[5], object.receiptDate);
+  writer.writeString(offsets[6], object.referencePolicyNumber);
+}
+
+CustomerReceiptItem _customerReceiptItemDeserialize(
+  Id id,
+  IsarReader reader,
+  List<int> offsets,
+  Map<Type, List<int>> allOffsets,
+) {
+  final object = CustomerReceiptItem();
+  object.amount = reader.readStringOrNull(offsets[0]);
+  object.attachmentFileName = reader.readStringOrNull(offsets[1]);
+  object.attachmentName = reader.readStringOrNull(offsets[2]);
+  object.name = reader.readStringOrNull(offsets[3]);
+  object.paymentMode = reader.readStringOrNull(offsets[4]);
+  object.receiptDate = reader.readDateTimeOrNull(offsets[5]);
+  object.referencePolicyNumber = reader.readStringOrNull(offsets[6]);
+  return object;
+}
+
+P _customerReceiptItemDeserializeProp<P>(
+  IsarReader reader,
+  int propertyId,
+  int offset,
+  Map<Type, List<int>> allOffsets,
+) {
+  switch (propertyId) {
+    case 0:
+      return (reader.readStringOrNull(offset)) as P;
+    case 1:
+      return (reader.readStringOrNull(offset)) as P;
+    case 2:
+      return (reader.readStringOrNull(offset)) as P;
+    case 3:
+      return (reader.readStringOrNull(offset)) as P;
+    case 4:
+      return (reader.readStringOrNull(offset)) as P;
+    case 5:
+      return (reader.readDateTimeOrNull(offset)) as P;
+    case 6:
+      return (reader.readStringOrNull(offset)) as P;
+    default:
+      throw IsarError('Unknown property with id $propertyId');
+  }
+}
+
+extension CustomerReceiptItemQueryFilter on QueryBuilder<CustomerReceiptItem,
+    CustomerReceiptItem, QFilterCondition> {
+  QueryBuilder<CustomerReceiptItem, CustomerReceiptItem, QAfterFilterCondition>
+      amountIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'amount',
+      ));
+    });
+  }
+
+  QueryBuilder<CustomerReceiptItem, CustomerReceiptItem, QAfterFilterCondition>
+      amountIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'amount',
+      ));
+    });
+  }
+
+  QueryBuilder<CustomerReceiptItem, CustomerReceiptItem, QAfterFilterCondition>
+      amountEqualTo(
+    String? value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'amount',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<CustomerReceiptItem, CustomerReceiptItem, QAfterFilterCondition>
+      amountGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'amount',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<CustomerReceiptItem, CustomerReceiptItem, QAfterFilterCondition>
+      amountLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'amount',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<CustomerReceiptItem, CustomerReceiptItem, QAfterFilterCondition>
+      amountBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'amount',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<CustomerReceiptItem, CustomerReceiptItem, QAfterFilterCondition>
+      amountStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'amount',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<CustomerReceiptItem, CustomerReceiptItem, QAfterFilterCondition>
+      amountEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'amount',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<CustomerReceiptItem, CustomerReceiptItem, QAfterFilterCondition>
+      amountContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'amount',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<CustomerReceiptItem, CustomerReceiptItem, QAfterFilterCondition>
+      amountMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'amount',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<CustomerReceiptItem, CustomerReceiptItem, QAfterFilterCondition>
+      amountIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'amount',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<CustomerReceiptItem, CustomerReceiptItem, QAfterFilterCondition>
+      amountIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'amount',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<CustomerReceiptItem, CustomerReceiptItem, QAfterFilterCondition>
+      attachmentFileNameIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'attachmentFileName',
+      ));
+    });
+  }
+
+  QueryBuilder<CustomerReceiptItem, CustomerReceiptItem, QAfterFilterCondition>
+      attachmentFileNameIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'attachmentFileName',
+      ));
+    });
+  }
+
+  QueryBuilder<CustomerReceiptItem, CustomerReceiptItem, QAfterFilterCondition>
+      attachmentFileNameEqualTo(
+    String? value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'attachmentFileName',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<CustomerReceiptItem, CustomerReceiptItem, QAfterFilterCondition>
+      attachmentFileNameGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'attachmentFileName',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<CustomerReceiptItem, CustomerReceiptItem, QAfterFilterCondition>
+      attachmentFileNameLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'attachmentFileName',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<CustomerReceiptItem, CustomerReceiptItem, QAfterFilterCondition>
+      attachmentFileNameBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'attachmentFileName',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<CustomerReceiptItem, CustomerReceiptItem, QAfterFilterCondition>
+      attachmentFileNameStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'attachmentFileName',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<CustomerReceiptItem, CustomerReceiptItem, QAfterFilterCondition>
+      attachmentFileNameEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'attachmentFileName',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<CustomerReceiptItem, CustomerReceiptItem, QAfterFilterCondition>
+      attachmentFileNameContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'attachmentFileName',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<CustomerReceiptItem, CustomerReceiptItem, QAfterFilterCondition>
+      attachmentFileNameMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'attachmentFileName',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<CustomerReceiptItem, CustomerReceiptItem, QAfterFilterCondition>
+      attachmentFileNameIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'attachmentFileName',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<CustomerReceiptItem, CustomerReceiptItem, QAfterFilterCondition>
+      attachmentFileNameIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'attachmentFileName',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<CustomerReceiptItem, CustomerReceiptItem, QAfterFilterCondition>
+      attachmentNameIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'attachmentName',
+      ));
+    });
+  }
+
+  QueryBuilder<CustomerReceiptItem, CustomerReceiptItem, QAfterFilterCondition>
+      attachmentNameIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'attachmentName',
+      ));
+    });
+  }
+
+  QueryBuilder<CustomerReceiptItem, CustomerReceiptItem, QAfterFilterCondition>
+      attachmentNameEqualTo(
+    String? value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'attachmentName',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<CustomerReceiptItem, CustomerReceiptItem, QAfterFilterCondition>
+      attachmentNameGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'attachmentName',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<CustomerReceiptItem, CustomerReceiptItem, QAfterFilterCondition>
+      attachmentNameLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'attachmentName',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<CustomerReceiptItem, CustomerReceiptItem, QAfterFilterCondition>
+      attachmentNameBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'attachmentName',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<CustomerReceiptItem, CustomerReceiptItem, QAfterFilterCondition>
+      attachmentNameStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'attachmentName',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<CustomerReceiptItem, CustomerReceiptItem, QAfterFilterCondition>
+      attachmentNameEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'attachmentName',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<CustomerReceiptItem, CustomerReceiptItem, QAfterFilterCondition>
+      attachmentNameContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'attachmentName',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<CustomerReceiptItem, CustomerReceiptItem, QAfterFilterCondition>
+      attachmentNameMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'attachmentName',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<CustomerReceiptItem, CustomerReceiptItem, QAfterFilterCondition>
+      attachmentNameIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'attachmentName',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<CustomerReceiptItem, CustomerReceiptItem, QAfterFilterCondition>
+      attachmentNameIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'attachmentName',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<CustomerReceiptItem, CustomerReceiptItem, QAfterFilterCondition>
+      nameIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'name',
+      ));
+    });
+  }
+
+  QueryBuilder<CustomerReceiptItem, CustomerReceiptItem, QAfterFilterCondition>
+      nameIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'name',
+      ));
+    });
+  }
+
+  QueryBuilder<CustomerReceiptItem, CustomerReceiptItem, QAfterFilterCondition>
+      nameEqualTo(
+    String? value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'name',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<CustomerReceiptItem, CustomerReceiptItem, QAfterFilterCondition>
+      nameGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'name',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<CustomerReceiptItem, CustomerReceiptItem, QAfterFilterCondition>
+      nameLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'name',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<CustomerReceiptItem, CustomerReceiptItem, QAfterFilterCondition>
+      nameBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'name',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<CustomerReceiptItem, CustomerReceiptItem, QAfterFilterCondition>
+      nameStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'name',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<CustomerReceiptItem, CustomerReceiptItem, QAfterFilterCondition>
+      nameEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'name',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<CustomerReceiptItem, CustomerReceiptItem, QAfterFilterCondition>
+      nameContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'name',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<CustomerReceiptItem, CustomerReceiptItem, QAfterFilterCondition>
+      nameMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'name',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<CustomerReceiptItem, CustomerReceiptItem, QAfterFilterCondition>
+      nameIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'name',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<CustomerReceiptItem, CustomerReceiptItem, QAfterFilterCondition>
+      nameIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'name',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<CustomerReceiptItem, CustomerReceiptItem, QAfterFilterCondition>
+      paymentModeIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'paymentMode',
+      ));
+    });
+  }
+
+  QueryBuilder<CustomerReceiptItem, CustomerReceiptItem, QAfterFilterCondition>
+      paymentModeIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'paymentMode',
+      ));
+    });
+  }
+
+  QueryBuilder<CustomerReceiptItem, CustomerReceiptItem, QAfterFilterCondition>
+      paymentModeEqualTo(
+    String? value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'paymentMode',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<CustomerReceiptItem, CustomerReceiptItem, QAfterFilterCondition>
+      paymentModeGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'paymentMode',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<CustomerReceiptItem, CustomerReceiptItem, QAfterFilterCondition>
+      paymentModeLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'paymentMode',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<CustomerReceiptItem, CustomerReceiptItem, QAfterFilterCondition>
+      paymentModeBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'paymentMode',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<CustomerReceiptItem, CustomerReceiptItem, QAfterFilterCondition>
+      paymentModeStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'paymentMode',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<CustomerReceiptItem, CustomerReceiptItem, QAfterFilterCondition>
+      paymentModeEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'paymentMode',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<CustomerReceiptItem, CustomerReceiptItem, QAfterFilterCondition>
+      paymentModeContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'paymentMode',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<CustomerReceiptItem, CustomerReceiptItem, QAfterFilterCondition>
+      paymentModeMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'paymentMode',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<CustomerReceiptItem, CustomerReceiptItem, QAfterFilterCondition>
+      paymentModeIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'paymentMode',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<CustomerReceiptItem, CustomerReceiptItem, QAfterFilterCondition>
+      paymentModeIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'paymentMode',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<CustomerReceiptItem, CustomerReceiptItem, QAfterFilterCondition>
+      receiptDateIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'receiptDate',
+      ));
+    });
+  }
+
+  QueryBuilder<CustomerReceiptItem, CustomerReceiptItem, QAfterFilterCondition>
+      receiptDateIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'receiptDate',
+      ));
+    });
+  }
+
+  QueryBuilder<CustomerReceiptItem, CustomerReceiptItem, QAfterFilterCondition>
+      receiptDateEqualTo(DateTime? value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'receiptDate',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<CustomerReceiptItem, CustomerReceiptItem, QAfterFilterCondition>
+      receiptDateGreaterThan(
+    DateTime? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'receiptDate',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<CustomerReceiptItem, CustomerReceiptItem, QAfterFilterCondition>
+      receiptDateLessThan(
+    DateTime? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'receiptDate',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<CustomerReceiptItem, CustomerReceiptItem, QAfterFilterCondition>
+      receiptDateBetween(
+    DateTime? lower,
+    DateTime? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'receiptDate',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+
+  QueryBuilder<CustomerReceiptItem, CustomerReceiptItem, QAfterFilterCondition>
+      referencePolicyNumberIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'referencePolicyNumber',
+      ));
+    });
+  }
+
+  QueryBuilder<CustomerReceiptItem, CustomerReceiptItem, QAfterFilterCondition>
+      referencePolicyNumberIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'referencePolicyNumber',
+      ));
+    });
+  }
+
+  QueryBuilder<CustomerReceiptItem, CustomerReceiptItem, QAfterFilterCondition>
+      referencePolicyNumberEqualTo(
+    String? value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'referencePolicyNumber',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<CustomerReceiptItem, CustomerReceiptItem, QAfterFilterCondition>
+      referencePolicyNumberGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'referencePolicyNumber',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<CustomerReceiptItem, CustomerReceiptItem, QAfterFilterCondition>
+      referencePolicyNumberLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'referencePolicyNumber',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<CustomerReceiptItem, CustomerReceiptItem, QAfterFilterCondition>
+      referencePolicyNumberBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'referencePolicyNumber',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<CustomerReceiptItem, CustomerReceiptItem, QAfterFilterCondition>
+      referencePolicyNumberStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'referencePolicyNumber',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<CustomerReceiptItem, CustomerReceiptItem, QAfterFilterCondition>
+      referencePolicyNumberEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'referencePolicyNumber',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<CustomerReceiptItem, CustomerReceiptItem, QAfterFilterCondition>
+      referencePolicyNumberContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'referencePolicyNumber',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<CustomerReceiptItem, CustomerReceiptItem, QAfterFilterCondition>
+      referencePolicyNumberMatches(String pattern,
+          {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'referencePolicyNumber',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<CustomerReceiptItem, CustomerReceiptItem, QAfterFilterCondition>
+      referencePolicyNumberIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'referencePolicyNumber',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<CustomerReceiptItem, CustomerReceiptItem, QAfterFilterCondition>
+      referencePolicyNumberIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'referencePolicyNumber',
+        value: '',
+      ));
+    });
+  }
+}
+
+extension CustomerReceiptItemQueryObject on QueryBuilder<CustomerReceiptItem,
+    CustomerReceiptItem, QFilterCondition> {}

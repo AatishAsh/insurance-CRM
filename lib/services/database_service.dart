@@ -379,6 +379,27 @@ class DatabaseService {
         .findAll();
   }
 
+  /// Returns tasks scheduled for [date], plus any incomplete carry-forward tasks
+  /// from earlier dates without mutating their stored workDate.
+  Future<List<WorkTask>> getTasksIncludingCarryForward(DateTime date) async {
+    final startOfDay = DateTime(date.year, date.month, date.day);
+    final scheduled = await getTasksForDate(date);
+    final carryForward = await isar.workTasks
+        .filter()
+        .workDateLessThan(startOfDay)
+        .not()
+        .statusEqualTo('Completed')
+        .carryForwardRequiredEqualTo(true)
+        .isDeletedEqualTo(false)
+        .findAll();
+
+    final seenIds = scheduled.map((t) => t.id).toSet();
+    return [
+      ...scheduled,
+      ...carryForward.where((t) => !seenIds.contains(t.id)),
+    ];
+  }
+
   Future<void> saveTask(WorkTask task) async {
     String currentUuid = '';
     try {
@@ -403,20 +424,6 @@ class DatabaseService {
         task.carryForwardRequired = false;
         task.updatedAt = DateTime.now();
         await isar.workTasks.put(task);
-
-        // Also mark any past or future carry-forward clones of this task as deleted
-        final related = await isar.workTasks
-            .filter()
-            .companyIdEqualTo(task.companyId)
-            .descriptionEqualTo(task.description)
-            .isDeletedEqualTo(false)
-            .findAll();
-        for (final r in related) {
-          r.isDeleted = true;
-          r.carryForwardRequired = false;
-          r.updatedAt = DateTime.now();
-          await isar.workTasks.put(r);
-        }
       });
     }
   }
@@ -430,30 +437,21 @@ class DatabaseService {
           task.carryForwardRequired = false;
           task.updatedAt = DateTime.now();
           await isar.workTasks.put(task);
-
-          // Also remove any related carry-forward clones
-          final related = await isar.workTasks
-              .filter()
-              .companyIdEqualTo(task.companyId)
-              .descriptionEqualTo(task.description)
-              .isDeletedEqualTo(false)
-              .findAll();
-          for (final r in related) {
-            r.isDeleted = true;
-            r.carryForwardRequired = false;
-            r.updatedAt = DateTime.now();
-            await isar.workTasks.put(r);
-          }
         }
       }
     });
   }
 
-  /// Automatically carries forward incomplete tasks that are flagged for carry forward from previous days.
-  /// Cloning them to the specified date.
+  /// Automatically carries forward incomplete tasks that are flagged for carry forward from previous days
+  /// by updating their workDate to the target date (up to today) instead of cloning duplicate records.
   Future<int> carryForwardIncompleteTasks(DateTime targetDate) async {
-    final targetStart = DateTime(targetDate.year, targetDate.month, targetDate.day);
-    final targetEnd = DateTime(targetDate.year, targetDate.month, targetDate.day, 23, 59, 59, 999);
+    final now = DateTime.now();
+    final todayStart = DateTime(now.year, now.month, now.day);
+    final requestedStart = DateTime(targetDate.year, targetDate.month, targetDate.day);
+
+    // Never mutate tasks forward into future dates; clamp to today.
+    final effectiveTarget = requestedStart.isAfter(todayStart) ? now : targetDate;
+    final targetStart = DateTime(effectiveTarget.year, effectiveTarget.month, effectiveTarget.day);
 
     // Find all incomplete tasks before the target date that need carry forward and aren't deleted
     final carryForwardableTasks = await isar.workTasks
@@ -465,43 +463,29 @@ class DatabaseService {
         .isDeletedEqualTo(false)
         .findAll();
 
+    if (carryForwardableTasks.isEmpty) return 0;
+
     int carriedCount = 0;
     await isar.writeTxn(() async {
-      for (final oldTask in carryForwardableTasks) {
-        // Check if this task was already created or handled for targetDate (including deleted) to prevent resurrection
-        final alreadyCarried = await isar.workTasks
-            .filter()
-            .companyIdEqualTo(oldTask.companyId)
-            .descriptionEqualTo(oldTask.description)
-            .workDateBetween(targetStart, targetEnd)
-            .count();
-
-        if (alreadyCarried == 0) {
-          final newTask = WorkTask()
-            ..uuid = _uuid.v4()
-            ..companyId = oldTask.companyId
-            ..description = oldTask.description
-            ..workDate = targetDate
-            ..assignedDate = oldTask.assignedDate
-            ..priority = oldTask.priority
-            ..assignedTo = oldTask.assignedTo
-            ..communicationMethod = oldTask.communicationMethod
-            ..status = 'Pending' // Reset to pending for the new day
-            ..carryForwardRequired = true
-            ..carryForwardDate = oldTask.workDate // Record source date
-            ..carryForwardReason = oldTask.carryForwardReason ?? 'Auto carry forward'
-            ..remarks = 'Carried forward from ${oldTask.workDate.year}-${oldTask.workDate.month}-${oldTask.workDate.day}'
-            ..updatedAt = DateTime.now()
-            ..isDeleted = false;
-
-          await isar.workTasks.put(newTask);
-          carriedCount++;
+      for (final task in carryForwardableTasks) {
+        // Re-verify inside the write transaction in case of concurrent callers
+        final fresh = await isar.workTasks.get(task.id);
+        if (fresh == null ||
+            fresh.isDeleted ||
+            fresh.status == 'Completed' ||
+            !fresh.carryForwardRequired ||
+            !fresh.workDate.isBefore(targetStart)) {
+          continue;
         }
 
-        // Once processed for the target date, turn off carryForwardRequired on the source task
-        oldTask.carryForwardRequired = false;
-        oldTask.updatedAt = DateTime.now();
-        await isar.workTasks.put(oldTask);
+        // Preserve the original workDate on first carry-forward
+        fresh.carryForwardDate ??= fresh.workDate;
+        fresh.workDate = effectiveTarget;
+        fresh.carryForwardReason ??= 'Auto carry forward';
+        fresh.updatedAt = DateTime.now();
+
+        await isar.workTasks.put(fresh);
+        carriedCount++;
       }
     });
 
